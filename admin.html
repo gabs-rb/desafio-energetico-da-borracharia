@@ -510,7 +510,10 @@
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:10px;">
             <h2 style="font-size:1.05rem;">Últimos registros salvos</h2>
-            <button id="btnRefreshList" class="btn btn-sm">🔄 Atualizar</button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button id="btnRecalcAll" class="btn btn-cyan btn-sm" title="Recalcula cafeína e preço de todos os registros usando a tabela padronizada">♻️ Padronizar Cafeína/Preço</button>
+              <button id="btnRefreshList" class="btn btn-sm">🔄 Atualizar</button>
+            </div>
           </div>
           <div class="table-wrap">
             <table>
@@ -659,17 +662,59 @@
       return ((parts[0]?.[0] || '') + (parts[1]?.[0] || parts[0]?.[1] || '')).toUpperCase();
     }
 
-    function estimarCafeina(ml) {
-      return Math.round((Number(ml) || 250) * 0.32);
+    // Catálogo padronizado Brasil (cafeína por 100ml conforme rótulos BR + preço médio varejo)
+    const CATALOGO_BEBIDAS = [
+      { keys: ['monster'], caf100: 32.5, precos: { 269: 7.0, 473: 10.0 } },
+      { keys: ['red bull', 'redbull'], caf100: 32.0, precos: { 250: 9.5, 355: 13.0, 473: 16.0 } },
+      { keys: ['reign'], caf100: 40.0, precos: { 473: 11.5 } },
+      { keys: ['tnt'], caf100: 35.0, precos: { 269: 6.0, 473: 8.8 } },
+      { keys: ['baly'], caf100: 24.0, precos: { 250: 5.0, 473: 7.5 } },
+      { keys: ['fusion', 'vibe', 'extra power', 'burn'], caf100: 32.0, precos: { 250: 5.5, 269: 5.5, 473: 8.0 } },
+      { keys: ['furioso', 'flying horse', 'red horse', 'vulcano'], caf100: 32.0, precos: { 250: 5.0, 269: 5.0, 473: 7.0 } },
+      { keys: ['celsius'], caf100: 32.0, precos: { 355: 12.0 } },
+      { keys: ['coca', 'pepsi', 'guaraná', 'guarana'], caf100: 10.0, precos: { 310: 4.5, 350: 5.0, 600: 7.0 } },
+      { keys: ['café', 'cafe', 'starbucks', 'nescafe'], caf100: 40.0, precos: { 250: 8.5, 350: 9.5 } },
+      { keys: ['chá', 'cha', 'matte', 'lipton', 'feel good'], caf100: 15.0, precos: { 300: 5.0, 350: 5.5 } },
+      { keys: ['gatorade', 'powerade', 'isotônico', 'isotonico', 'água', 'agua', 'suco', 'h2oh', 'sprite', 'fanta'], caf100: 0.0, precos: { 350: 5.0, 500: 6.0 } },
+    ];
+
+    function buscarPadraoBebida(marca, ml) {
+      const vol = Math.max(50, Number(ml) || 250);
+      const m = normKey(marca);
+      const entry = CATALOGO_BEBIDAS.find((item) => item.keys.some((k) => m.includes(k)));
+
+      if (!entry) {
+        return {
+          conhecida: false,
+          cafeina: Math.round((vol / 100) * 32),
+          preco: Number((vol >= 400 ? 8.5 : 6.0).toFixed(2)),
+        };
+      }
+
+      const cafeina = Math.round((vol / 100) * entry.caf100);
+      const vols = Object.keys(entry.precos).map(Number);
+      let closestVol = vols[0];
+      let minDiff = Math.abs(vol - closestVol);
+      for (const v of vols) {
+        const diff = Math.abs(vol - v);
+        if (diff < minDiff) {
+          minDiff = diff;
+          closestVol = v;
+        }
+      }
+      // Se o volume for muito diferente do tabelado (> 120ml de diferença), ajusta proporcionalmente
+      const basePreco = entry.precos[closestVol];
+      const preco = minDiff <= 120 ? basePreco : Number(((basePreco / closestVol) * vol).toFixed(2));
+
+      return { conhecida: true, cafeina, preco: Number(preco.toFixed(2)) };
+    }
+
+    function estimarCafeina(ml, marca = '') {
+      return buscarPadraoBebida(marca, ml).cafeina;
     }
 
     function estimarPreco(marca, ml) {
-      const m = (marca || '').toLowerCase();
-      if (m.includes('reign')) return 11.5;
-      if (m.includes('monster')) return 10.5;
-      if (m.includes('red bull')) return Number(ml) > 300 ? 13.0 : 9.5;
-      if (m.includes('baly') || m.includes('tnt') || m.includes('vibe')) return 7.5;
-      return 9.0;
+      return buscarPadraoBebida(marca, ml).preco;
     }
 
     function toDatetimeLocalValue(date) {
@@ -902,6 +947,35 @@
     }
 
     $('btnRefreshList').addEventListener('click', carregarDadosExistentes);
+
+    $('btnRecalcAll').addEventListener('click', async () => {
+      if (!existingRegistros.length) return;
+      if (!confirm(`Recalcular cafeína e preço estimado de ${existingRegistros.length} registro(s) pela tabela padronizada?`)) return;
+      const btn = $('btnRecalcAll');
+      btn.disabled = true;
+      btn.textContent = 'Padronizando...';
+      let atualizados = 0;
+      try {
+        for (const r of existingRegistros) {
+          const p = buscarPadraoBebida(r.marca, r.volume_ml);
+          if (Number(r.cafeina_mg) !== p.cafeina || Number(r.preco_estimado_brl) !== p.preco) {
+            const { error } = await sb
+              .from('registros')
+              .update({ cafeina_mg: p.cafeina, preco_estimado_brl: p.preco })
+              .eq('id', r.id);
+            if (error) throw error;
+            atualizados += 1;
+          }
+        }
+        await carregarDadosExistentes();
+        showStatus(`Padronização concluída! ${atualizados} registro(s) ajustado(s) pela tabela oficial.`, 'ok');
+      } catch (err) {
+        showStatus(`Erro ao padronizar registros: ${err.message}`, 'err');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '♻️ Padronizar Cafeína/Preço';
+      }
+    });
 
     // ======================== TAB 3: GERENCIAR VAR ========================
     function renderVarAdmin() {
@@ -1325,7 +1399,7 @@
         sabor: sabor.trim() || 'Tradicional',
         zero_acucar: Boolean(zero),
         volume_ml: Number(volume) || 250,
-        cafeina_mg: Number(cafeina) || estimarCafeina(volume),
+        cafeina_mg: cafeina != null && !Number.isNaN(Number(cafeina)) ? Number(cafeina) : estimarCafeina(volume, marca),
         preco_estimado_brl: Number(preco) || estimarPreco(marca, volume),
         foto_url: fotoUrl,
         foto_hash: finalHash,
@@ -1366,6 +1440,9 @@
 
     async function processarZipWhatsApp(file) {
       showStatus('Lendo arquivo ZIP do WhatsApp...', 'info');
+      for (const old of zipQueueItems) {
+        if (old.previewUrl) URL.revokeObjectURL(old.previewUrl);
+      }
       zipQueueItems = [];
       $('zipQueue').innerHTML = '';
 
@@ -1543,8 +1620,12 @@
           sabor,
           zero,
           volume,
-          cafeina: it.cafeina != null ? Number(it.cafeina) : estimarCafeina(volume),
-          preco: it.preco != null ? Number(it.preco) : estimarPreco(marca, volume),
+          cafeina: buscarPadraoBebida(marca, volume).conhecida
+            ? buscarPadraoBebida(marca, volume).cafeina
+            : (it.cafeina != null ? Number(it.cafeina) : estimarCafeina(volume, marca)),
+          preco: buscarPadraoBebida(marca, volume).conhecida
+            ? buscarPadraoBebida(marca, volume).preco
+            : (it.preco != null ? Number(it.preco) : estimarPreco(marca, volume)),
           criadoEmIso: new Date(dtVal).toISOString(),
           fileBlob: it.blob,
           mimeType: it.mimeType,
@@ -1580,8 +1661,9 @@
         it.sabor = saborLido;
         it.volume = volLido;
         it.zero = Boolean(res.zero_acucar);
-        it.cafeina = res.cafeina_mg != null ? Number(res.cafeina_mg) : estimarCafeina(volLido);
-        it.preco = res.preco_estimado_brl != null ? Number(res.preco_estimado_brl) : estimarPreco(marcaLida, volLido);
+        const padrao = buscarPadraoBebida(marcaLida, volLido);
+        it.cafeina = padrao.conhecida ? padrao.cafeina : (res.cafeina_mg != null ? Number(res.cafeina_mg) : padrao.cafeina);
+        it.preco = padrao.conhecida ? padrao.preco : (res.preco_estimado_brl != null ? Number(res.preco_estimado_brl) : padrao.preco);
 
         adicionarOpcaoDatalist('brandsDatalist', marcaLida);
         adicionarOpcaoDatalist('flavorsDatalist', saborLido);
@@ -1671,13 +1753,13 @@
     });
 
     // ======================== CADASTRO MANUAL ========================
-    $('mVolume').addEventListener('change', (e) => {
-      $('mCaffeine').value = estimarCafeina(e.target.value);
-      $('mPrice').value = estimarPreco($('mBrand').value, e.target.value).toFixed(2);
-    });
-    $('mBrand').addEventListener('change', (e) => {
-      $('mPrice').value = estimarPreco(e.target.value, $('mVolume').value).toFixed(2);
-    });
+    function atualizarEstimativasManual() {
+      const padrao = buscarPadraoBebida($('mBrand').value, $('mVolume').value);
+      $('mCaffeine').value = padrao.cafeina;
+      $('mPrice').value = padrao.preco.toFixed(2);
+    }
+    $('mVolume').addEventListener('change', atualizarEstimativasManual);
+    $('mBrand').addEventListener('change', atualizarEstimativasManual);
 
     $('mPhoto').addEventListener('change', (e) => {
       const f = e.target.files?.[0];
@@ -1713,8 +1795,9 @@
         $('mFlavor').value = saborLido;
         $('mVolume').value = String(volLido);
         $('mZero').checked = Boolean(res.zero_acucar);
-        $('mCaffeine').value = res.cafeina_mg != null ? Number(res.cafeina_mg) : estimarCafeina(volLido);
-        $('mPrice').value = (res.preco_estimado_brl != null ? Number(res.preco_estimado_brl) : estimarPreco(marcaLida, volLido)).toFixed(2);
+        const padrao = buscarPadraoBebida(marcaLida, volLido);
+        $('mCaffeine').value = padrao.conhecida ? padrao.cafeina : (res.cafeina_mg != null ? Number(res.cafeina_mg) : padrao.cafeina);
+        $('mPrice').value = (padrao.conhecida ? padrao.preco : (res.preco_estimado_brl != null ? Number(res.preco_estimado_brl) : padrao.preco)).toFixed(2);
         showStatus(`Bebida identificada pela IA: ${marcaLida} ${saborLido} (${volLido}ml)!`, 'ok');
       } catch (err) {
         showStatus(`Erro no Gemini: ${err.message}`, 'err');
