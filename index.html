@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>⚡ Desafio do Energético — Dezembro</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #090d12;
+      --surface: #111823;
+      --surface-2: #182232;
+      --border: #243247;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --lime: #c6ff00;
+      --cyan: #00e5ff;
+      --amber: #ffb703;
+      --red: #ff4d6d;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top right, rgba(198, 255, 0, 0.08), transparent 40%),
+                  radial-gradient(circle at top left, rgba(0, 229, 255, 0.08), transparent 40%),
+                  var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding: 24px 16px 64px;
+    }
+
+    .container { max-width: 1180px; margin: 0 auto; }
+
+    .demo-banner {
+      background: rgba(255, 183, 3, 0.12);
+      border: 1px solid rgba(255, 183, 3, 0.45);
+      color: #fde68a;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      margin-bottom: 20px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .demo-banner.visible { display: flex; }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .title-wrap h1 {
+      font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .title-wrap h1 span { color: var(--lime); }
+    .title-wrap p { color: var(--muted); font-size: 0.95rem; margin-top: 4px; }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--lime);
+      box-shadow: 0 0 10px var(--lime);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 14px;
+      margin-bottom: 26px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+    .kpi-label { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .kpi-value { font-size: 1.85rem; font-weight: 800; margin-top: 6px; color: var(--text); }
+    .kpi-value.lime { color: var(--lime); }
+    .kpi-value.cyan { color: var(--cyan); }
+    .kpi-value.red { color: var(--red); }
+    .kpi-sub { font-size: 0.82rem; color: var(--muted); margin-top: 4px; }
+
+    section { margin-bottom: 28px; }
+    .section-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    /* Podium & Ranking */
+    .ranking-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 18px;
+    }
+    @media (max-width: 860px) { .ranking-layout { grid-template-columns: 1fr; } }
+
+    .podium {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      align-items: end;
+      gap: 10px;
+      min-height: 220px;
+      padding-top: 16px;
+    }
+    .podium-slot {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px 14px 10px 10px;
+      padding: 14px 10px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+    .podium-slot.first {
+      border-color: var(--lime);
+      background: linear-gradient(180deg, rgba(198, 255, 0, 0.14), var(--surface-2));
+      min-height: 195px;
+    }
+    .podium-slot.second { min-height: 155px; }
+    .podium-slot.third { min-height: 130px; }
+    .podium-medal { font-size: 1.6rem; }
+    .podium-name { font-weight: 700; font-size: 0.95rem; margin-top: 6px; word-break: break-word; }
+    .podium-pts { font-size: 1.4rem; font-weight: 800; color: var(--lime); margin-top: 4px; }
+    .podium-meta { font-size: 0.78rem; color: var(--muted); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    td.num, th.num { text-align: right; }
+    tr:last-child td { border-bottom: none; }
+
+    /* Badges */
+    .badges-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+    .badge-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+    .badge-icon {
+      font-size: 1.6rem;
+      background: var(--surface-2);
+      border-radius: 12px;
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .badge-title { font-weight: 700; font-size: 0.95rem; }
+    .badge-winner { color: var(--lime); font-weight: 700; font-size: 0.95rem; margin-top: 2px; }
+    .badge-desc { color: var(--muted); font-size: 0.82rem; margin-top: 2px; }
+
+    /* Charts */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+    }
+    .chart-box { position: relative; height: 270px; }
+
+    /* Heatmap */
+    .heatmap-wrap { overflow-x: auto; }
+    .heatmap {
+      display: grid;
+      grid-template-columns: 62px repeat(6, minmax(70px, 1fr));
+      gap: 6px;
+      min-width: 500px;
+    }
+    .hm-head {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-align: center;
+      padding-bottom: 4px;
+    }
+    .hm-day {
+      font-size: 0.82rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+    }
+    .hm-cell {
+      height: 34px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      transition: transform 0.12s ease;
+    }
+    .hm-cell:hover { transform: scale(1.04); }
+
+    /* Mural & VAR */
+    .filters {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    select {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.88rem;
+    }
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 14px;
+    }
+    .proof-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .proof-media {
+      width: 100%;
+      height: 155px;
+      object-fit: cover;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #0d1420;
+    }
+    .proof-body { padding: 12px; }
+    .proof-user { font-weight: 700; font-size: 0.9rem; }
+    .proof-drink { color: var(--cyan); font-size: 0.84rem; margin-top: 2px; }
+    .proof-meta { color: var(--muted); font-size: 0.76rem; margin-top: 6px; display: flex; justify-content: space-between; }
+
+    .var-list { display: grid; gap: 8px; }
+    .var-item {
+      background: rgba(255, 77, 109, 0.08);
+      border: 1px solid rgba(255, 77, 109, 0.28);
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.88rem;
+    }
+    .var-reason { color: #fda4af; }
+    .var-time { color: var(--muted); font-size: 0.8rem; }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-top: 32px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="demoBanner" class="demo-banner">
+      <span>🧪 <strong>Modo Demonstração</strong> (dados fictícios para prévia). Configure <code>SUPABASE_URL</code> e <code>SUPABASE_ANON_KEY</code> no topo do arquivo para ver o placar real do seu grupo.</span>
+    </div>
+
+    <header>
+      <div class="title-wrap">
+        <h1>⚡ Desafio do <span>Energético</span></h1>
+        <p>Dezembro • Só vale lata • Placar e métricas atualizados diariamente</p>
+      </div>
+      <div class="live-pill">
+        <span class="dot"></span>
+        <span id="lastUpdated">Carregando dados...</span>
+      </div>
+    </header>
+
+    <div class="kpi-grid" id="kpiGrid"></div>
+
+    <section>
+      <div class="section-title">🏆 Ranking Principal</div>
+      <div class="ranking-layout">
+        <div class="card">
+          <div class="podium" id="podium"></div>
+        </div>
+        <div class="card" style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Participante</th>
+                <th class="num">Latas</th>
+                <th class="num">Litros</th>
+                <th class="num">% Zero</th>
+                <th>Favorita</th>
+              </tr>
+            </thead>
+            <tbody id="rankingTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-title">🏅 Prêmios Fora da Caixa</div>
+      <div class="badges-grid" id="badgesGrid"></div>
+    </section>
+
+    <section>
+      <div class="section-title">📊 Marcas & Sabores</div>
+      <div class="charts-grid">
+        <div class="card">
+          <div style="font-weight:700;margin-bottom:10px;">Marcas mais tomadas</div>
+          <div class="chart-box"><canvas id="brandsChart"></canvas></div>
+        </div>
+        <div class="card">
+          <div style="font-weight:700;margin-bottom:10px;">Top sabores</div>
+          <div class="chart-box"><canvas id="flavorsChart"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-title">🔥 Mapa de Calor do Desespero (Dia × Horário)</div>
+      <div class="card heatmap-wrap">
+        <div class="heatmap" id="heatmap"></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-title">📸 Mural de Provas</div>
+      <div class="filters">
+        <select id="filterUser"><option value="">Todos os participantes</option></select>
+        <select id="filterBrand"><option value="">Todas as marcas</option></select>
+      </div>
+      <div class="gallery-grid" id="galleryGrid"></div>
+    </section>
+
+    <section>
+      <div class="section-title">🚨 VAR da IA (Tentativas Barradas)</div>
+      <div class="var-list" id="varList"></div>
+    </section>
+
+    <footer>
+      Desafio do Energético • 1 a 31 de dezembro • Sem premiação — só a glória (e a taquicardia) • <a href="./admin.html" style="color:var(--muted);text-decoration:none;">🔒 Admin</a>
+    </footer>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURAÇÃO DO SUPABASE (use a chave ANON PUBLIC — nunca a service_role!)
+    // =========================================================================
+    const CONFIG = {
+      SUPABASE_URL: 'https://nxpazwlegysdoderchme.supabase.co',
+      SUPABASE_ANON_KEY: 'sb_publishable_gXU4A5xev6V7tkiky1_l0g_bg53obgk',
+    };
+
+    const DEMO_REGISTROS = [
+      { participante_nome: 'Lucas', marca: 'Monster', sabor: 'Manga Loco', zero_acucar: false, volume_ml: 473, cafeina_mg: 151, preco_estimado_brl: 10.5, foto_url: null, criado_em: '2026-12-01T07:20:00-03:00' },
+      { participante_nome: 'Mariana', marca: 'Red Bull', sabor: 'Melancia', zero_acucar: false, volume_ml: 250, cafeina_mg: 80, preco_estimado_brl: 9.5, foto_url: null, criado_em: '2026-12-01T14:10:00-03:00' },
+      { participante_nome: 'Rafael', marca: 'Monster', sabor: 'Zero Ultra', zero_acucar: true, volume_ml: 473, cafeina_mg: 151, preco_estimado_brl: 10.5, foto_url: null, criado_em: '2026-12-02T01:45:00-03:00' },
+      { participante_nome: 'Lucas', marca: 'Monster', sabor: 'Manga Loco', zero_acucar: false, volume_ml: 473, cafeina_mg: 151, preco_estimado_brl: 10.5, foto_url: null, criado_em: '2026-12-02T15:30:00-03:00' },
+      { participante_nome: 'Lucas', marca: 'Baly', sabor: 'Tropical', zero_acucar: false, volume_ml: 473, cafeina_mg: 151, preco_estimado_brl: 7.5, foto_url: null, criado_em: '2026-12-02T22:15:00-03:00' },
+      { participante_nome: 'Camila', marca: 'Red Bull', sabor: 'Sugar Free', zero_acucar: true, volume_ml: 250, cafeina_mg: 80, preco_estimado_brl: 9.5, foto_url: null, criado_em: '2026-12-03T06:50:00-03:00' },
+      { participante_nome: 'Mariana', marca: 'Baly', sabor: 'Maçã Verde', zero_acucar: false, volume_ml: 473, cafeina_mg: 151, preco_estimado_brl: 7.5, foto_url: null, criado_em: '2026-12-03T16:40:00-03:00' },
+      { participante_nome: 'Rafael', marca: 'Monster', sabor: 'Zero Ultra', zero_acucar: true, volume_ml: 473, cafeina_mg: 151, preco_estimado_brl: 10.5, foto_url: null, criado_em: '2026-12-04T02:10:00-03:00' },
+      { participante_nome: 'Thiago', marca: 'Reign', sabor: 'Melon Mania', zero_acucar: true, volume_ml: 473, cafeina_mg: 151, preco_estimado_brl: 11.5, foto_url: null, criado_em: '2026-12-04T19:05:00-03:00' },
+      { participante_nome: 'Mariana', marca: 'Red Bull', sabor: 'Tropical', zero_acucar: false, volume_ml: 250, cafeina_mg: 80, preco_estimado_brl: 9.5, foto_url: null, criado_em: '2026-12-05T11:20:00-03:00' },
+      { participante_nome: 'Lucas', marca: 'Monster', sabor: 'Tradicional', zero_acucar: false, volume_ml: 473, cafeina_mg: 151, preco_estimado_brl: 10.5, foto_url: null, criado_em: '2026-12-03T10:00:00-03:00' },
+      { participante_nome: 'Mariana', marca: 'TNT', sabor: 'Açaí', zero_acucar: false, volume_ml: 269, cafeina_mg: 86, preco_estimado_brl: 6.5, foto_url: null, criado_em: '2026-12-06T23:30:00-03:00' },
+      { participante_nome: 'Camila', marca: 'Red Bull', sabor: 'Sugar Free', zero_acucar: true, volume_ml: 250, cafeina_mg: 80, preco_estimado_brl: 9.5, foto_url: null, criado_em: '2026-12-07T07:10:00-03:00' },
+    ];
+
+    const DEMO_REJEICOES = [
+      { participante_nome: 'Thiago', motivo: 'Garrafa PET de 2L não vale pela regra 2', criado_em: '2026-12-03T21:15:00-03:00' },
+      { participante_nome: 'Lucas', motivo: 'Foto duplicada já enviada anteriormente', criado_em: '2026-12-04T13:02:00-03:00' },
+      { participante_nome: 'Rafael', motivo: 'Imagem identificada como xícara de café', criado_em: '2026-12-05T08:11:00-03:00' },
+    ];
+
+    let allRegistros = [];
+    let allRejeicoes = [];
+    let brandsChartInstance = null;
+    let flavorsChartInstance = null;
+
+    function isDemoMode() {
+      return (
+        !CONFIG.SUPABASE_URL ||
+        CONFIG.SUPABASE_URL.includes('SEU-PROJETO') ||
+        !CONFIG.SUPABASE_ANON_KEY ||
+        CONFIG.SUPABASE_ANON_KEY.includes('COLE_SUA')
+      );
+    }
+
+    async function fetchSupabase(table) {
+      const url = `${CONFIG.SUPABASE_URL.replace(/\/$/, '')}/rest/v1/${table}?select=*&order=criado_em.desc&limit=1000`;
+      const res = await fetch(url, {
+        headers: {
+          apikey: CONFIG.SUPABASE_ANON_KEY,
+        },
+      });
+      if (!res.ok) throw new Error(`Erro Supabase (${table}): ${res.status}`);
+      return res.json();
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function getBrParts(iso) {
+      const d = new Date(iso);
+      const fmt = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'America/Sao_Paulo',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        hour12: false,
+        weekday: 'short',
+      });
+      const parts = Object.fromEntries(fmt.formatToParts(d).map((p) => [p.type, p.value]));
+      const dayMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+      return {
+        dateKey: `${parts.year}-${parts.month}-${parts.day}`,
+        hour: Number(parts.hour) % 24,
+        dow: dayMap[parts.weekday] ?? 0,
+      };
+    }
+
+    function formatDateBr(iso) {
+      return new Intl.DateTimeFormat('pt-BR', {
+        timeZone: 'America/Sao_Paulo',
+        day: '2-digit',
+        month: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+      }).format(new Date(iso));
+    }
+
+    function calcularRanking(rows) {
+      const map = new Map();
+      for (const r of rows) {
+        const key = r.participante_nome;
+        if (!map.has(key)) {
+          map.set(key, {
+            nome: key,
+            latas: 0,
+            ml: 0,
+            zero: 0,
+            marcas: new Map(),
+            combos: new Set(),
+            dias: new Map(),
+            madrugada: 0,
+            manhaCedo: 0,
+          });
+        }
+        const u = map.get(key);
+        u.latas += 1;
+        u.ml += Number(r.volume_ml) || 250;
+        if (r.zero_acucar) u.zero += 1;
+        const m = r.marca || 'Outra';
+        const s = r.sabor || 'Tradicional';
+        u.marcas.set(m, (u.marcas.get(m) || 0) + 1);
+        u.combos.add(`${m}::${s}`);
+
+        const { dateKey, hour } = getBrParts(r.criado_em);
+        u.dias.set(dateKey, (u.dias.get(dateKey) || 0) + 1);
+        if (hour >= 0 && hour < 5) u.madrugada += 1;
+        if (hour >= 5 && hour < 8) u.manhaCedo += 1;
+      }
+
+      return [...map.values()]
+        .map((u) => {
+          const favMarca = [...u.marcas.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || '-';
+          const maxNoMesmoDia = Math.max(0, ...u.dias.values());
+
+          // Maior sequência de dias seguidos
+          const datasOrdenadas = [...u.dias.keys()].sort();
+          let melhorStreak = 0;
+          let streakAtual = 0;
+          let prevTime = null;
+          for (const dk of datasOrdenadas) {
+            const t = new Date(`${dk}T12:00:00Z`).getTime();
+            if (prevTime !== null && Math.round((t - prevTime) / 86400000) === 1) {
+              streakAtual += 1;
+            } else {
+              streakAtual = 1;
+            }
+            if (streakAtual > melhorStreak) melhorStreak = streakAtual;
+            prevTime = t;
+          }
+
+          // Índice de fidelidade (maior % na mesma combinação marca+sabor)
+          const comboFreq = new Map();
+          for (const r of rows) {
+            if (r.participante_nome !== u.nome) continue;
+            const ck = `${r.marca} ${r.sabor}`;
+            comboFreq.set(ck, (comboFreq.get(ck) || 0) + 1);
+          }
+          const [topCombo, topComboCount] = [...comboFreq.entries()].sort((a, b) => b[1] - a[1])[0] || ['-', 0];
+
+          return {
+            ...u,
+            favMarca,
+            maxNoMesmoDia,
+            melhorStreak,
+            saboresUnicos: u.combos.size,
+            fidelidadePct: u.latas >= 2 ? Math.round((topComboCount / u.latas) * 100) : 0,
+            topCombo,
+          };
+        })
+        .sort((a, b) => b.latas - a.latas || b.ml - a.ml);
+    }
+
+    function renderKPIs(rows, rejeicoes) {
+      const totalLatas = rows.length;
+      const totalLitros = rows.reduce((acc, r) => acc + (Number(r.volume_ml) || 250), 0) / 1000;
+      const totalCafeinaMg = rows.reduce((acc, r) => acc + (Number(r.cafeina_mg) || 80), 0);
+      const totalZero = rows.filter((r) => r.zero_acucar).length;
+      const pctZero = totalLatas ? Math.round((totalZero / totalLatas) * 100) : 0;
+      const totalGasto = rows.reduce((acc, r) => acc + (Number(r.preco_estimado_brl) || 9), 0);
+      const xicarasCafe = Math.round(totalCafeinaMg / 80);
+
+      const kpis = [
+        { label: 'Total de Latas', val: totalLatas, cls: 'lime', sub: `${new Set(rows.map((r) => r.participante_nome)).size} participantes ativos` },
+        { label: 'Litros Bebidos', val: `${totalLitros.toFixed(1)} L`, cls: 'cyan', sub: `${(totalLitros / 20).toFixed(2)} galões de 20L` },
+        { label: 'Cafeinômetro', val: `${(totalCafeinaMg / 1000).toFixed(2)} g`, cls: '', sub: `≈ ${xicarasCafe} xícaras de café` },
+        { label: 'Zero vs. Raiz', val: `${pctZero}% Zero`, cls: '', sub: `${totalZero} zero • ${totalLatas - totalZero} tradicional` },
+        { label: 'Gasto Estimado', val: `R$ ${totalGasto.toFixed(0)}`, cls: '', sub: 'estimativa média varejo BR' },
+        { label: 'VAR da IA', val: rejeicoes.length, cls: 'red', sub: 'tentativas barradas' },
+      ];
+
+      document.getElementById('kpiGrid').innerHTML = kpis
+        .map(
+          (k) => `
+          <div class="kpi">
+            <div class="kpi-label">${k.label}</div>
+            <div class="kpi-value ${k.cls}">${k.val}</div>
+            <div class="kpi-sub">${k.sub}</div>
+          </div>`
+        )
+        .join('');
+    }
+
+    function renderRanking(ranking) {
+      const ordemPodio = [
+        { idx: 1, cls: 'second', medal: '🥈' },
+        { idx: 0, cls: 'first', medal: '🥇' },
+        { idx: 2, cls: 'third', medal: '🥉' },
+      ];
+
+      document.getElementById('podium').innerHTML = ordemPodio
+        .map(({ idx, cls, medal }) => {
+          const p = ranking[idx];
+          if (!p) {
+            return `<div class="podium-slot ${cls}"><div class="podium-medal">${medal}</div><div class="podium-name">—</div><div class="podium-pts">0</div></div>`;
+          }
+          return `
+            <div class="podium-slot ${cls}">
+              <div class="podium-medal">${medal}</div>
+              <div class="podium-name">${escapeHtml(p.nome)}</div>
+              <div class="podium-pts">${p.latas}</div>
+              <div class="podium-meta">${(p.ml / 1000).toFixed(2)} L • ${escapeHtml(p.favMarca)}</div>
+            </div>`;
+        })
+        .join('');
+
+      document.getElementById('rankingTable').innerHTML = ranking.length
+        ? ranking
+            .map(
+              (p, i) => `
+              <tr>
+                <td>${i + 1}º</td>
+                <td><strong>${escapeHtml(p.nome)}</strong></td>
+                <td class="num" style="color:var(--lime);font-weight:700;">${p.latas}</td>
+                <td class="num">${(p.ml / 1000).toFixed(2)} L</td>
+                <td class="num">${Math.round((p.zero / p.latas) * 100)}%</td>
+                <td>${escapeHtml(p.favMarca)}</td>
+              </tr>`
+            )
+            .join('')
+        : '<tr><td colspan="6" style="color:var(--muted);text-align:center;">Nenhum energético registrado ainda.</td></tr>';
+    }
+
+    function renderBadges(ranking) {
+      const pickTop = (fn, minVal = 1) => {
+        const sorted = [...ranking].sort((a, b) => fn(b) - fn(a));
+        return sorted[0] && fn(sorted[0]) >= minVal ? sorted[0] : null;
+      };
+
+      const corujao = pickTop((u) => u.madrugada);
+      const radioativo = pickTop((u) => u.manhaCedo);
+      const sommelier = pickTop((u) => u.saboresUnicos);
+      const fiel = pickTop((u) => u.fidelidadePct, 50);
+      const doubleKill = pickTop((u) => u.maxNoMesmoDia, 2);
+      const streak = pickTop((u) => u.melhorStreak, 2);
+
+      const cards = [
+        { icon: '🦉', title: 'Clube da Madrugada', winner: corujao ? corujao.nome : 'Em aberto', desc: corujao ? `${corujao.madrugada} lata(s) entre 00h e 05h` : 'Ninguém bebeu de madrugada ainda' },
+        { icon: '☢️', title: 'Café Radioativo', winner: radioativo ? radioativo.nome : 'Em aberto', desc: radioativo ? `${radioativo.manhaCedo} lata(s) entre 05h e 08h` : 'Ninguém abriu lata antes das 8h' },
+        { icon: '🎩', title: 'Sommelier de Lata', winner: sommelier ? sommelier.nome : 'Em aberto', desc: sommelier ? `${sommelier.saboresUnicos} marcas/sabores diferentes` : 'Sem registros suficientes' },
+        { icon: '🛡️', title: 'Fiel Escudeiro', winner: fiel ? fiel.nome : 'Em aberto', desc: fiel ? `${fiel.fidelidadePct}% tomando ${fiel.topCombo}` : 'Mínimo de 2 latas iguais' },
+        { icon: '💥', title: 'Recorde Double Kill', winner: doubleKill ? doubleKill.nome : 'Em aberto', desc: doubleKill ? `${doubleKill.maxNoMesmoDia} latas no mesmo dia` : 'Ninguém repetiu no mesmo dia' },
+        { icon: '🔥', title: 'Maior Sequência', winner: streak ? streak.nome : 'Em aberto', desc: streak ? `${streak.melhorStreak} dias seguidos pontuando` : 'Mínimo de 2 dias consecutivos' },
+      ];
+
+      document.getElementById('badgesGrid').innerHTML = cards
+        .map(
+          (c) => `
+          <div class="badge-card">
+            <div class="badge-icon">${c.icon}</div>
+            <div>
+              <div class="badge-title">${c.title}</div>
+              <div class="badge-winner">${escapeHtml(c.winner)}</div>
+              <div class="badge-desc">${escapeHtml(c.desc)}</div>
+            </div>
+          </div>`
+        )
+        .join('');
+    }
+
+    function renderCharts(rows) {
+      const countBy = (fn) => {
+        const m = new Map();
+        for (const r of rows) {
+          const k = fn(r);
+          m.set(k, (m.get(k) || 0) + 1);
+        }
+        return [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
+      };
+
+      const marcas = countBy((r) => r.marca || 'Outra');
+      const sabores = countBy((r) => `${r.sabor || 'Tradicional'} (${r.marca || 'Outra'})`);
+
+      if (brandsChartInstance) brandsChartInstance.destroy();
+      if (flavorsChartInstance) flavorsChartInstance.destroy();
+
+      brandsChartInstance = new Chart(document.getElementById('brandsChart'), {
+        type: 'bar',
+        data: {
+          labels: marcas.map(([k]) => k),
+          datasets: [{
+            data: marcas.map(([, v]) => v),
+            backgroundColor: '#c6ff00',
+            borderRadius: 8,
+          }],
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: '#94a3b8', precision: 0 }, grid: { color: '#1e293b' } },
+            y: { ticks: { color: '#f1f5f9' }, grid: { display: false } },
+          },
+        },
+      });
+
+      flavorsChartInstance = new Chart(document.getElementById('flavorsChart'), {
+        type: 'bar',
+        data: {
+          labels: sabores.map(([k]) => k),
+          datasets: [{
+            data: sabores.map(([, v]) => v),
+            backgroundColor: '#00e5ff',
+            borderRadius: 8,
+          }],
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: '#94a3b8', precision: 0 }, grid: { color: '#1e293b' } },
+            y: { ticks: { color: '#f1f5f9' }, grid: { display: false } },
+          },
+        },
+      });
+    }
+
+    function renderHeatmap(rows) {
+      const dias = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+      const faixas = ['00–04h', '04–08h', '08–12h', '12–16h', '16–20h', '20–24h'];
+      const matrix = Array.from({ length: 7 }, () => Array(6).fill(0));
+
+      for (const r of rows) {
+        const { dow, hour } = getBrParts(r.criado_em);
+        const bucket = Math.min(5, Math.floor(hour / 4));
+        matrix[dow][bucket] += 1;
+      }
+
+      const maxVal = Math.max(1, ...matrix.flat());
+      let html = '<div></div>' + faixas.map((f) => `<div class="hm-head">${f}</div>`).join('');
+
+      dias.forEach((dia, dIdx) => {
+        html += `<div class="hm-day">${dia}</div>`;
+        matrix[dIdx].forEach((val, bIdx) => {
+          const alpha = val === 0 ? 0.04 : 0.18 + (val / maxVal) * 0.72;
+          const textCol = val / maxVal > 0.55 ? '#090d12' : '#f1f5f9';
+          html += `<div class="hm-cell" title="${dia} ${faixas[bIdx]}: ${val} lata(s)" style="background:rgba(198,255,0,${alpha.toFixed(2)});color:${val ? textCol : '#475569'}">${val || '·'}</div>`;
+        });
+      });
+
+      document.getElementById('heatmap').innerHTML = html;
+    }
+
+    function populateFilters(rows) {
+      const users = [...new Set(rows.map((r) => r.participante_nome))].sort();
+      const brands = [...new Set(rows.map((r) => r.marca))].sort();
+
+      const selUser = document.getElementById('filterUser');
+      const selBrand = document.getElementById('filterBrand');
+      const curUser = selUser.value;
+      const curBrand = selBrand.value;
+
+      selUser.innerHTML = '<option value="">Todos os participantes</option>' + users.map((u) => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`).join('');
+      selBrand.innerHTML = '<option value="">Todas as marcas</option>' + brands.map((b) => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('');
+
+      selUser.value = curUser;
+      selBrand.value = curBrand;
+    }
+
+    function renderGallery() {
+      const uFilter = document.getElementById('filterUser').value;
+      const bFilter = document.getElementById('filterBrand').value;
+      const filtered = allRegistros.filter(
+        (r) => (!uFilter || r.participante_nome === uFilter) && (!bFilter || r.marca === bFilter)
+      );
+
+      document.getElementById('galleryGrid').innerHTML = filtered.length
+        ? filtered
+            .slice(0, 24)
+            .map((r) => {
+              const media = r.foto_url
+                ? `<img class="proof-media" src="${escapeHtml(r.foto_url)}" alt="${escapeHtml(r.marca)}" loading="lazy" />`
+                : `<div class="proof-media"><span style="font-size:2.4rem;">🥫</span></div>`;
+              return `
+                <div class="proof-card">
+                  ${media}
+                  <div class="proof-body">
+                    <div class="proof-user">${escapeHtml(r.participante_nome)}</div>
+                    <div class="proof-drink">${escapeHtml(r.marca)} • ${escapeHtml(r.sabor)}${r.zero_acucar ? ' (Zero)' : ''}</div>
+                    <div class="proof-meta"><span>${r.volume_ml}ml</span><span>${formatDateBr(r.criado_em)}</span></div>
+                  </div>
+                </div>`;
+            })
+            .join('')
+        : '<div style="color:var(--muted);">Nenhuma prova encontrada para esse filtro.</div>';
+    }
+
+    function renderVar(rejeicoes) {
+      document.getElementById('varList').innerHTML = rejeicoes.length
+        ? rejeicoes
+            .slice(0, 10)
+            .map(
+              (x) => `
+              <div class="var-item">
+                <div><strong>${escapeHtml(x.participante_nome)}</strong> — <span class="var-reason">${escapeHtml(x.motivo)}</span></div>
+                <div class="var-time">${formatDateBr(x.criado_em)}</div>
+              </div>`
+            )
+            .join('')
+        : '<div class="card" style="color:var(--muted);">Nenhuma foto barrada pelo VAR até agora. Todo mundo seguindo as regras!</div>';
+    }
+
+    async function loadData() {
+      try {
+        if (isDemoMode()) {
+          document.getElementById('demoBanner').classList.add('visible');
+          allRegistros = DEMO_REGISTROS;
+          allRejeicoes = DEMO_REJEICOES;
+        } else {
+          const [regs, rejs] = await Promise.all([
+            fetchSupabase('registros'),
+            fetchSupabase('rejeicoes'),
+          ]);
+          allRegistros = regs;
+          allRejeicoes = rejs;
+        }
+
+        const ranking = calcularRanking(allRegistros);
+        renderKPIs(allRegistros, allRejeicoes);
+        renderRanking(ranking);
+        renderBadges(ranking);
+        renderCharts(allRegistros);
+        renderHeatmap(allRegistros);
+        populateFilters(allRegistros);
+        renderGallery();
+        renderVar(allRejeicoes);
+
+        const agora = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' }).format(new Date());
+        document.getElementById('lastUpdated').textContent = isDemoMode()
+          ? 'Prévia interativa (demo)'
+          : `Atualizado às ${agora}`;
+      } catch (err) {
+        console.error(err);
+        document.getElementById('lastUpdated').textContent = 'Erro ao conectar no Supabase';
+      }
+    }
+
+    document.getElementById('filterUser').addEventListener('change', renderGallery);
+    document.getElementById('filterBrand').addEventListener('change', renderGallery);
+
+    loadData();
+    setInterval(loadData, 60000);
+  </script>
+</body>
+</html>

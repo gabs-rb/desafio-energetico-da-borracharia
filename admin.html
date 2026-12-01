@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🔒 Admin — Desafio do Energético</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <style>
+    :root {
+      --bg: #090d12;
+      --surface: #111823;
+      --surface-2: #182232;
+      --border: #243247;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --lime: #c6ff00;
+      --cyan: #00e5ff;
+      --amber: #ffb703;
+      --red: #ff4d6d;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top right, rgba(198, 255, 0, 0.08), transparent 40%),
+                  radial-gradient(circle at top left, rgba(0, 229, 255, 0.08), transparent 40%),
+                  var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding: 24px 16px 64px;
+    }
+
+    .container { max-width: 1120px; margin: 0 auto; }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    h1 { font-size: clamp(1.4rem, 3vw, 2rem); font-weight: 800; letter-spacing: -0.02em; }
+    h1 span { color: var(--lime); }
+    .subtitle { color: var(--muted); font-size: 0.9rem; margin-top: 2px; }
+
+    .header-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.15s ease, opacity 0.15s ease;
+      text-decoration: none;
+    }
+    .btn:hover { border-color: var(--cyan); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--lime);
+      color: #090d12;
+      border-color: var(--lime);
+      font-weight: 800;
+    }
+    .btn-primary:hover { border-color: #d9ff4d; opacity: 0.92; }
+    .btn-cyan {
+      background: rgba(0, 229, 255, 0.14);
+      color: var(--cyan);
+      border-color: rgba(0, 229, 255, 0.45);
+    }
+    .btn-danger {
+      background: rgba(255, 77, 109, 0.14);
+      color: #fda4af;
+      border-color: rgba(255, 77, 109, 0.45);
+    }
+    .btn-sm { padding: 6px 11px; font-size: 0.8rem; border-radius: 8px; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+    }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+    .field input, .field select, .field textarea {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      outline: none;
+      border-color: var(--lime);
+    }
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+      color: var(--text);
+      padding-top: 24px;
+      cursor: pointer;
+    }
+    .checkbox-row input { width: 18px; height: 18px; accent-color: var(--lime); }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+    .tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: rgba(198, 255, 0, 0.14);
+      color: var(--lime);
+      border-color: rgba(198, 255, 0, 0.4);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .dropzone {
+      border: 2px dashed var(--border);
+      background: rgba(24, 34, 50, 0.55);
+      border-radius: 16px;
+      padding: 32px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .dropzone.dragover {
+      border-color: var(--lime);
+      background: rgba(198, 255, 0, 0.08);
+    }
+    .dropzone-icon { font-size: 2.2rem; margin-bottom: 8px; }
+    .dropzone p { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+
+    .status-bar {
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      margin-bottom: 16px;
+      display: none;
+    }
+    .status-bar.show { display: block; }
+    .status-bar.ok { background: rgba(198, 255, 0, 0.12); border: 1px solid rgba(198, 255, 0, 0.4); color: #ecfccb; }
+    .status-bar.err { background: rgba(255, 77, 109, 0.12); border: 1px solid rgba(255, 77, 109, 0.4); color: #fecdd3; }
+    .status-bar.info { background: rgba(0, 229, 255, 0.12); border: 1px solid rgba(0, 229, 255, 0.4); color: #cffafe; }
+
+    /* ZIP Queue */
+    .queue-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 18px 0 14px;
+    }
+    .queue-list { display: grid; gap: 14px; }
+    .queue-item {
+      display: grid;
+      grid-template-columns: 150px 1fr;
+      gap: 16px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      align-items: start;
+    }
+    @media (max-width: 720px) { .queue-item { grid-template-columns: 1fr; } }
+
+    .queue-thumb {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      border-radius: 10px;
+      background: #0b111b;
+      border: 1px solid var(--border);
+    }
+    .queue-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    .queue-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    .pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: rgba(0, 229, 255, 0.15);
+      color: var(--cyan);
+    }
+    .pill.dup { background: rgba(255, 183, 3, 0.15); color: #fde68a; }
+    .pill.saved { background: rgba(198, 255, 0, 0.18); color: var(--lime); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.04em; }
+
+    pre.sql-box {
+      background: #070a0f;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 0.78rem;
+      overflow-x: auto;
+      color: #cbd5e1;
+      margin-top: 10px;
+      white-space: pre;
+    }
+
+    .hidden { display: none !important; }
+    .preview-manual {
+      max-height: 170px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-top: 10px;
+      display: none;
+    }
+    .preview-manual.show { display: block; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>🔒 Admin • <span>Desafio do Energético</span></h1>
+        <p class="subtitle">Importe o ZIP exportado do WhatsApp ou cadastre latas manualmente direto no Supabase</p>
+      </div>
+      <div class="header-actions">
+        <a href="./index.html" class="btn btn-sm">🌐 Ver Site Público</a>
+        <button id="btnCopyScore" class="btn btn-cyan btn-sm hidden">📋 Copiar Placar p/ WhatsApp</button>
+        <button id="btnLogout" class="btn btn-danger btn-sm hidden">Sair</button>
+      </div>
+    </header>
+
+    <div id="statusBar" class="status-bar"></div>
+
+    <!-- ======================== TELA DE LOGIN ======================== -->
+    <div id="authSection">
+      <div class="card">
+        <h2 style="font-size:1.1rem;margin-bottom:14px;">1. Conectar ao Supabase</h2>
+        <div class="form-grid" style="margin-bottom:16px;">
+          <div class="field">
+            <label>Supabase Project URL</label>
+            <input id="cfgUrl" type="url" placeholder="https://seu-projeto.supabase.co" />
+          </div>
+          <div class="field">
+            <label>Publishable Key (sb_publishable_...) ou Anon Key</label>
+            <input id="cfgKey" type="text" placeholder="sb_publishable_..." />
+          </div>
+        </div>
+
+        <h2 style="font-size:1.1rem;margin-bottom:12px;">2. Login de Administrador</h2>
+        <div class="form-grid" style="margin-bottom:16px;">
+          <div class="field">
+            <label>E-mail do admin (criado em Authentication → Users)</label>
+            <input id="loginEmail" type="email" placeholder="voce@email.com" />
+          </div>
+          <div class="field">
+            <label>Senha</label>
+            <input id="loginPass" type="password" placeholder="••••••••" />
+          </div>
+        </div>
+        <button id="btnLogin" class="btn btn-primary">Entrar no Painel Admin</button>
+
+        <details style="margin-top:18px;color:var(--muted);font-size:0.86rem;">
+          <summary style="cursor:pointer;color:var(--cyan);font-weight:600;">
+            📋 Primeira vez? Clique aqui para copiar o SQL de permissão (rodar 1x no Supabase)
+          </summary>
+          <p style="margin-top:8px;">
+            1. Crie seu usuário em <strong>Authentication → Users → Add user</strong> (marque <em>Auto Confirm User</em>) e desative cadastros públicos em <strong>Authentication → Sign In / Providers → Allow new users to sign up</strong>.<br/>
+            2. Cole e execute o SQL abaixo no <strong>SQL Editor</strong> do Supabase para liberar escrita apenas para você logado:
+          </p>
+          <pre id="sqlPolicies" class="sql-box">-- Permissões de escrita apenas para admin autenticado
+DROP POLICY IF EXISTS "Admin insere registros" ON public.registros;
+CREATE POLICY "Admin insere registros" ON public.registros
+  FOR INSERT TO authenticated WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Admin exclui registros" ON public.registros;
+CREATE POLICY "Admin exclui registros" ON public.registros
+  FOR DELETE TO authenticated USING (true);
+
+DROP POLICY IF EXISTS "Admin insere rejeicoes" ON public.rejeicoes;
+CREATE POLICY "Admin insere rejeicoes" ON public.rejeicoes
+  FOR INSERT TO authenticated WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Admin exclui rejeicoes" ON public.rejeicoes;
+CREATE POLICY "Admin exclui rejeicoes" ON public.rejeicoes
+  FOR DELETE TO authenticated USING (true);
+
+DROP POLICY IF EXISTS "Admin sobe fotos energeticos" ON storage.objects;
+CREATE POLICY "Admin sobe fotos energeticos" ON storage.objects
+  FOR INSERT TO authenticated WITH CHECK (bucket_id = 'energeticos');
+
+DROP POLICY IF EXISTS "Admin exclui fotos energeticos" ON storage.objects;
+CREATE POLICY "Admin exclui fotos energeticos" ON storage.objects
+  FOR DELETE TO authenticated USING (bucket_id = 'energeticos');</pre>
+          <button id="btnCopySql" class="btn btn-sm" style="margin-top:10px;">📋 Copiar SQL</button>
+        </details>
+      </div>
+    </div>
+
+    <!-- ======================== PAINEL ADMIN LOGADO ======================== -->
+    <div id="adminSection" class="hidden">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="tabZip">📦 Importar ZIP do WhatsApp</button>
+        <button class="tab-btn" data-tab="tabManual">➕ Cadastro Manual</button>
+        <button class="tab-btn" data-tab="tabManage">🗂️ Gerenciar Registros</button>
+      </div>
+
+      <!-- TAB 1: IMPORTAR ZIP -->
+      <div id="tabZip" class="tab-panel active">
+        <div class="card">
+          <div id="zipDropzone" class="dropzone">
+            <div class="dropzone-icon">📦</div>
+            <strong>Arraste o arquivo .ZIP exportado do WhatsApp aqui</strong>
+            <p>No celular: Dados do grupo → Exportar conversa → <strong>Incluir mídia</strong></p>
+            <p style="margin-top:6px;font-size:0.8rem;">O painel lê o <code>_chat.txt</code>, preenche participante + data/hora automaticamente e pula fotos já importadas.</p>
+            <input id="zipInput" type="file" accept=".zip" class="hidden" />
+          </div>
+
+          <div class="form-grid" style="margin-top:16px;">
+            <div class="field">
+              <label>Filtro de data (padrão: Dezembro)</label>
+              <select id="zipDateFilter">
+                <option value="dec">Somente fotos de 1 a 31 de dezembro</option>
+                <option value="all">Todas as datas do ZIP (útil para testar hoje)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Chave Gemini API (opcional — só se quiser botão ✨ Auto-ler lata)</label>
+              <input id="geminiKeyInput" type="password" placeholder="AIza... (salva só neste navegador)" />
+            </div>
+          </div>
+
+          <div id="zipQueueHeader" class="queue-toolbar hidden">
+            <div id="zipSummary" style="font-size:0.9rem;color:var(--muted);"></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button id="btnAiAll" class="btn btn-cyan btn-sm">✨ Ler todas com Gemini</button>
+              <button id="btnSaveAll" class="btn btn-primary btn-sm">🚀 Salvar fila no Supabase</button>
+            </div>
+          </div>
+
+          <div id="zipQueue" class="queue-list"></div>
+        </div>
+      </div>
+
+      <!-- TAB 2: CADASTRO MANUAL -->
+      <div id="tabManual" class="tab-panel">
+        <div class="card">
+          <h2 style="font-size:1.05rem;margin-bottom:14px;">➕ Registrar energético manualmente</h2>
+          <form id="manualForm">
+            <div class="form-grid">
+              <div class="field">
+                <label>Participante *</label>
+                <input id="mUser" list="usersDatalist" required placeholder="Ex: Lucas" />
+              </div>
+              <div class="field">
+                <label>Marca *</label>
+                <input id="mBrand" list="brandsDatalist" required value="Monster" />
+              </div>
+              <div class="field">
+                <label>Sabor *</label>
+                <input id="mFlavor" list="flavorsDatalist" required value="Tradicional" />
+              </div>
+              <div class="field">
+                <label>Volume (ml)</label>
+                <select id="mVolume">
+                  <option value="250">250 ml</option>
+                  <option value="269">269 ml</option>
+                  <option value="355">355 ml</option>
+                  <option value="473" selected>473 ml</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Cafeína (mg)</label>
+                <input id="mCaffeine" type="number" value="151" min="0" max="500" />
+              </div>
+              <div class="field">
+                <label>Preço estimado (R$)</label>
+                <input id="mPrice" type="number" step="0.5" value="10.00" min="0" />
+              </div>
+              <div class="field">
+                <label>Data e hora do consumo *</label>
+                <input id="mDate" type="datetime-local" required />
+              </div>
+              <label class="checkbox-row">
+                <input id="mZero" type="checkbox" />
+                Zero Açúcar / Sugar Free
+              </label>
+            </div>
+
+            <div class="field" style="margin-top:14px;">
+              <label>Foto da lata (opcional)</label>
+              <input id="mPhoto" type="file" accept="image/*" />
+              <img id="mPreview" class="preview-manual" alt="Prévia da lata" />
+            </div>
+
+            <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;">
+              <button type="submit" id="btnManualSave" class="btn btn-primary">⚡ Salvar Ponto no Supabase</button>
+              <button type="button" id="btnManualAi" class="btn btn-cyan">✨ Preencher campos pela foto (Gemini)</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2 style="font-size:1.05rem;margin-bottom:14px;">🚨 Registrar tentativa barrada (VAR)</h2>
+          <form id="varForm" class="form-grid" style="align-items:end;">
+            <div class="field">
+              <label>Participante *</label>
+              <input id="vUser" list="usersDatalist" required placeholder="Ex: Thiago" />
+            </div>
+            <div class="field">
+              <label>Motivo *</label>
+              <input id="vReason" required placeholder="Ex: Garrafa PET não vale pela regra 2" />
+            </div>
+            <div>
+              <button type="submit" class="btn btn-danger">🚨 Registrar no VAR</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- TAB 3: GERENCIAR -->
+      <div id="tabManage" class="tab-panel">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:10px;">
+            <h2 style="font-size:1.05rem;">Últimos registros salvos</h2>
+            <button id="btnRefreshList" class="btn btn-sm">🔄 Atualizar</button>
+          </div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Data/Hora</th>
+                  <th>Participante</th>
+                  <th>Energético</th>
+                  <th>Vol.</th>
+                  <th>Ação</th>
+                </tr>
+              </thead>
+              <tbody id="manageTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Autocompletes -->
+  <datalist id="usersDatalist"></datalist>
+  <datalist id="brandsDatalist">
+    <option value="Monster"></option>
+    <option value="Red Bull"></option>
+    <option value="Baly"></option>
+    <option value="Reign"></option>
+    <option value="TNT"></option>
+    <option value="Fusion"></option>
+    <option value="Vibe"></option>
+    <option value="Burn"></option>
+    <option value="Furioso"></option>
+    <option value="Extra Power"></option>
+  </datalist>
+  <datalist id="flavorsDatalist">
+    <option value="Tradicional"></option>
+    <option value="Zero Ultra"></option>
+    <option value="Manga Loco"></option>
+    <option value="Melancia"></option>
+    <option value="Tropical"></option>
+    <option value="Sugar Free"></option>
+    <option value="Maçã Verde"></option>
+    <option value="Açaí"></option>
+    <option value="Pêssego"></option>
+    <option value="Morango"></option>
+  </datalist>
+
+  <script>
+    // =========================================================================
+    // OPCIONAL: você pode fixar seus dados aqui ou preencher direto na tela
+    // =========================================================================
+    const DEFAULT_CONFIG = {
+      SUPABASE_URL: 'https://nxpazwlegysdoderchme.supabase.co',
+      SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_gXU4A5xev6V7tkiky1_l0g_bg53obgk',
+      SITE_URL: '',
+      CHALLENGE_YEAR: 2026,
+    };
+
+    let sb = null;
+    let existingHashes = new Set();
+    let existingRegistros = [];
+    let zipQueueItems = [];
+
+    const $ = (id) => document.getElementById(id);
+
+    function showStatus(msg, type = 'info') {
+      const el = $('statusBar');
+      el.textContent = msg;
+      el.className = `status-bar show ${type}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function estimarCafeina(ml) {
+      return Math.round((Number(ml) || 250) * 0.32);
+    }
+
+    function estimarPreco(marca, ml) {
+      const m = (marca || '').toLowerCase();
+      if (m.includes('reign')) return 11.5;
+      if (m.includes('monster')) return 10.5;
+      if (m.includes('red bull')) return Number(ml) > 300 ? 13.0 : 9.5;
+      if (m.includes('baly') || m.includes('tnt') || m.includes('vibe')) return 7.5;
+      return 9.0;
+    }
+
+    function toDatetimeLocalValue(date) {
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+    }
+
+    async function sha256Hex(arrayBuffer) {
+      const hashBuf = await crypto.subtle.digest('SHA-256', arrayBuffer);
+      return [...new Uint8Array(hashBuf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function getSavedConfig() {
+      return {
+        url: DEFAULT_CONFIG.SUPABASE_URL || localStorage.getItem('de_sb_url') || '',
+        key: DEFAULT_CONFIG.SUPABASE_PUBLISHABLE_KEY || localStorage.getItem('de_sb_key') || '',
+      };
+    }
+
+    function initSupabaseClient(url, key) {
+      sb = window.supabase.createClient(url.trim(), key.trim());
+    }
+
+    // ======================== LOGIN & SESSÃO ========================
+    async function verificarSessaoInicial() {
+      const cfg = getSavedConfig();
+      $('cfgUrl').value = cfg.url;
+      $('cfgKey').value = cfg.key;
+      $('geminiKeyInput').value = localStorage.getItem('de_gemini_key') || '';
+      $('mDate').value = toDatetimeLocalValue(new Date());
+
+      if (cfg.url && cfg.key) {
+        initSupabaseClient(cfg.url, cfg.key);
+        const { data } = await sb.auth.getSession();
+        if (data?.session) {
+          entrarNoPainel();
+        }
+      }
+    }
+
+    async function entrarNoPainel() {
+      $('authSection').classList.add('hidden');
+      $('adminSection').classList.remove('hidden');
+      $('btnLogout').classList.remove('hidden');
+      $('btnCopyScore').classList.remove('hidden');
+      await carregarDadosExistentes();
+    }
+
+    $('btnLogin').addEventListener('click', async () => {
+      const url = $('cfgUrl').value.trim();
+      const key = $('cfgKey').value.trim();
+      const email = $('loginEmail').value.trim();
+      const password = $('loginPass').value;
+
+      if (!url || !key || !email || !password) {
+        showStatus('Preencha URL, chave do Supabase, e-mail e senha.', 'err');
+        return;
+      }
+
+      try {
+        localStorage.setItem('de_sb_url', url);
+        localStorage.setItem('de_sb_key', key);
+        initSupabaseClient(url, key);
+
+        const { error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+
+        showStatus('Login realizado com sucesso!', 'ok');
+        await entrarNoPainel();
+      } catch (err) {
+        showStatus(`Erro no login: ${err.message}`, 'err');
+      }
+    });
+
+    $('btnLogout').addEventListener('click', async () => {
+      if (sb) await sb.auth.signOut();
+      $('adminSection').classList.add('hidden');
+      $('authSection').classList.remove('hidden');
+      $('btnLogout').classList.add('hidden');
+      $('btnCopyScore').classList.add('hidden');
+      showStatus('Sessão encerrada.', 'info');
+    });
+
+    $('btnCopySql').addEventListener('click', async () => {
+      await navigator.clipboard.writeText($('sqlPolicies').textContent);
+      showStatus('SQL copiado! Cole no SQL Editor do Supabase e clique em Run.', 'ok');
+    });
+
+    $('geminiKeyInput').addEventListener('change', (e) => {
+      localStorage.setItem('de_gemini_key', e.target.value.trim());
+    });
+
+    // ======================== TABS ========================
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        $(btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // ======================== DADOS EXISTENTES ========================
+    async function carregarDadosExistentes() {
+      const { data, error } = await sb
+        .from('registros')
+        .select('*')
+        .order('criado_em', { ascending: false })
+        .limit(1000);
+
+      if (error) {
+        showStatus(`Erro ao ler registros: ${error.message}`, 'err');
+        return;
+      }
+
+      existingRegistros = data || [];
+      existingHashes = new Set(existingRegistros.map((r) => r.foto_hash));
+
+      const users = [...new Set(existingRegistros.map((r) => r.participante_nome))].sort();
+      $('usersDatalist').innerHTML = users.map((u) => `<option value="${escapeHtml(u)}"></option>`).join('');
+
+      renderTabelaGerenciamento();
+    }
+
+    function renderTabelaGerenciamento() {
+      const tbody = $('manageTableBody');
+      if (!existingRegistros.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="color:var(--muted);text-align:center;">Nenhum registro salvo ainda.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = existingRegistros
+        .slice(0, 60)
+        .map((r) => {
+          const dt = new Intl.DateTimeFormat('pt-BR', {
+            day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit',
+          }).format(new Date(r.criado_em));
+          return `
+            <tr>
+              <td>${dt}</td>
+              <td><strong>${escapeHtml(r.participante_nome)}</strong></td>
+              <td>${escapeHtml(r.marca)} • ${escapeHtml(r.sabor)}${r.zero_acucar ? ' (Zero)' : ''}</td>
+              <td>${r.volume_ml}ml</td>
+              <td><button class="btn btn-danger btn-sm" data-del="${r.id}">🗑️</button></td>
+            </tr>`;
+        })
+        .join('');
+
+      tbody.querySelectorAll('[data-del]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          if (!confirm('Excluir este registro do placar?')) return;
+          const { error } = await sb.from('registros').delete().eq('id', Number(btn.dataset.del));
+          if (error) {
+            showStatus(`Erro ao excluir: ${error.message}`, 'err');
+          } else {
+            showStatus('Registro excluído.', 'ok');
+            await carregarDadosExistentes();
+          }
+        });
+      });
+    }
+
+    $('btnRefreshList').addEventListener('click', carregarDadosExistentes);
+
+    // ======================== COPIAR PLACAR WHATSAPP ========================
+    $('btnCopyScore').addEventListener('click', async () => {
+      const map = new Map();
+      for (const r of existingRegistros) {
+        map.set(r.participante_nome, (map.get(r.participante_nome) || 0) + 1);
+      }
+      const ranking = [...map.entries()].sort((a, b) => b[1] - a[1]);
+      const medalhas = ['🥇', '🥈', '🥉'];
+      const linhas = ranking.length
+        ? ranking.map(([nome, pts], i) => `${medalhas[i] || `${i + 1}.`} ${nome}: ${pts}`).join('\n')
+        : 'Ninguém pontuou ainda!';
+
+      const siteUrl = DEFAULT_CONFIG.SITE_URL || window.location.href.replace(/admin\.html.*$/, 'index.html');
+      const texto = [
+        '⚡ DESAFIO DO ENERGÉTICO — DEZEMBRO ⚡',
+        '',
+        '🏆 PLACAR ATUALIZADO:',
+        linhas,
+        '',
+        `📊 Total do grupo: ${existingRegistros.length} lata(s)`,
+        `🌐 Métricas ao vivo: ${siteUrl}`,
+        '',
+        '📋 REGRAS:',
+        '1. Cada energético vale 1 ponto',
+        '2. Só vale energético de lata',
+        '3. Mande foto do energético como comprovante',
+        '4. Qualquer marca permitida',
+        '5. Válido de 1 a 31 de dezembro',
+        '6. Sem premiação — Divirtam-se!',
+      ].join('\n');
+
+      await navigator.clipboard.writeText(texto);
+      showStatus('Placar copiado! Agora é só colar na descrição do grupo no WhatsApp.', 'ok');
+    });
+
+    // ======================== GEMINI OPCIONAL (NO NAVEGADOR) ========================
+    async function analisarFotoComGeminiBrowser(blob, mimeType = 'image/jpeg') {
+      const apiKey = $('geminiKeyInput').value.trim();
+      if (!apiKey) throw new Error('Informe sua chave gratuita do Gemini no campo acima para usar o auto-preenchimento.');
+
+      const buf = await blob.arrayBuffer();
+      let binary = '';
+      const bytes = new Uint8Array(buf);
+      for (let i = 0; i < bytes.length; i += 8192) {
+        binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
+      }
+      const base64 = btoa(binary);
+
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const prompt = 'Analise a foto de um desafio de energéticos em lata. Responda APENAS um JSON com: eh_energetico_lata (boolean), marca (string), sabor (string), zero_acucar (boolean), volume_ml (integer: 250, 269, 355 ou 473), motivo_rejeicao (string vazia se valido).';
+
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{
+            parts: [
+              { inline_data: { mime_type: mimeType, data: base64 } },
+              { text: prompt },
+            ],
+          }],
+          generationConfig: { responseMimeType: 'application/json', temperature: 0.1 },
+        }),
+      });
+
+      if (!res.ok) throw new Error(`Gemini HTTP ${res.status}`);
+      const json = await res.json();
+      const rawText = json.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+      return JSON.parse(rawText);
+    }
+
+    // ======================== SALVAR NO SUPABASE ========================
+    async function salvarRegistroNoSupabase({ nome, marca, sabor, zero, volume, cafeina, preco, criadoEmIso, fileBlob, mimeType, hash }) {
+      let fotoUrl = null;
+      const finalHash = hash || `manual-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+
+      if (fileBlob) {
+        const ext = (mimeType || '').includes('png') ? 'png' : (mimeType || '').includes('webp') ? 'webp' : 'jpg';
+        const path = `${DEFAULT_CONFIG.CHALLENGE_YEAR}/${finalHash}.${ext}`;
+        const { error: upErr } = await sb.storage
+          .from('energeticos')
+          .upload(path, fileBlob, { contentType: mimeType || 'image/jpeg', upsert: true });
+
+        if (upErr) throw new Error(`Erro no upload da foto: ${upErr.message}`);
+        const { data: pub } = sb.storage.from('energeticos').getPublicUrl(path);
+        fotoUrl = pub?.publicUrl || null;
+      }
+
+      const participanteId = nome.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, '_');
+
+      const { error } = await sb.from('registros').insert({
+        participante_id: participanteId,
+        participante_nome: nome.trim(),
+        marca: marca.trim() || 'Outra',
+        sabor: sabor.trim() || 'Tradicional',
+        zero_acucar: Boolean(zero),
+        volume_ml: Number(volume) || 250,
+        cafeina_mg: Number(cafeina) || estimarCafeina(volume),
+        preco_estimado_brl: Number(preco) || estimarPreco(marca, volume),
+        foto_url: fotoUrl,
+        foto_hash: finalHash,
+        criado_em: criadoEmIso,
+      });
+
+      if (error) throw new Error(error.message);
+      existingHashes.add(finalHash);
+    }
+
+    // ======================== PARSER DO ZIP WHATSAPP ========================
+    function parseWhatsAppChat(text) {
+      const clean = text.replace(/[\u200e\u200f\u202a-\u202e\ufeff]/g, '');
+      const lines = clean.split(/\r?\n/);
+      const matches = [];
+
+      // Suporta formato Android ("01/12/2026 14:32 - Nome: msg") e iOS ("[01/12/2026, 14:32:10] Nome: msg")
+      const lineRegex = /^\[?(\d{1,2})\/(\d{1,2})\/(\d{2,4}),?\s+(\d{1,2}):(\d{2})(?::(\d{2}))?\]?\s*(?:-\s*)?([^:]+?):\s*(.+)$/;
+      const imgRegex = /([A-Za-z0-9_.\-]+\.(?:jpe?g|png|webp))/i;
+
+      for (const line of lines) {
+        const m = line.match(lineRegex);
+        if (!m) continue;
+
+        const [, dd, mm, yyyyRaw, hh, min, ss, sender, body] = m;
+        const imgMatch = body.match(imgRegex);
+        if (!imgMatch) continue;
+
+        const year = yyyyRaw.length === 2 ? 2000 + Number(yyyyRaw) : Number(yyyyRaw);
+        const month = Number(mm);
+        const day = Number(dd);
+        const dateObj = new Date(year, month - 1, day, Number(hh), Number(min), Number(ss || 0));
+
+        matches.push({
+          sender: sender.trim(),
+          filename: imgMatch[1].trim(),
+          dateObj,
+          month,
+        });
+      }
+      return matches;
+    }
+
+    async function processarZipWhatsApp(file) {
+      showStatus('Lendo arquivo ZIP do WhatsApp...', 'info');
+      zipQueueItems = [];
+      $('zipQueue').innerHTML = '';
+
+      try {
+        const zip = await JSZip.loadAsync(file);
+        const allEntries = Object.values(zip.files).filter((f) => !f.dir);
+
+        // Localiza _chat.txt (ou qualquer .txt da conversa)
+        const chatEntry =
+          allEntries.find((f) => f.name.toLowerCase().endsWith('_chat.txt')) ||
+          allEntries.find((f) => f.name.toLowerCase().endsWith('.txt'));
+
+        if (!chatEntry) {
+          showStatus('Não encontrei o arquivo _chat.txt dentro do ZIP.', 'err');
+          return;
+        }
+
+        const chatText = await chatEntry.async('string');
+        const parsed = parseWhatsAppChat(chatText);
+        const filterMode = $('zipDateFilter').value;
+
+        // Mapa rápido de arquivos de imagem no ZIP pelo basename
+        const imageMap = new Map();
+        for (const entry of allEntries) {
+          const base = entry.name.split('/').pop().toLowerCase();
+          if (/\.(jpe?g|png|webp)$/i.test(base)) {
+            imageMap.set(base, entry);
+          }
+        }
+
+        let skippedDup = 0;
+        let skippedDate = 0;
+
+        for (const item of parsed) {
+          if (filterMode === 'dec' && item.month !== 12) {
+            skippedDate += 1;
+            continue;
+          }
+
+          const entry = imageMap.get(item.filename.toLowerCase());
+          if (!entry) continue;
+
+          const arrayBuf = await entry.async('arraybuffer');
+          const hash = await sha256Hex(arrayBuf);
+
+          if (existingHashes.has(hash)) {
+            skippedDup += 1;
+            continue;
+          }
+
+          const ext = item.filename.toLowerCase().endsWith('.png')
+            ? 'image/png'
+            : item.filename.toLowerCase().endsWith('.webp')
+            ? 'image/webp'
+            : 'image/jpeg';
+          const blob = new Blob([arrayBuf], { type: ext });
+          const previewUrl = URL.createObjectURL(blob);
+
+          zipQueueItems.push({
+            uid: `q_${zipQueueItems.length}_${Date.now()}`,
+            sender: item.sender,
+            dateObj: item.dateObj,
+            filename: item.filename,
+            blob,
+            mimeType: ext,
+            previewUrl,
+            hash,
+            marca: 'Monster',
+            sabor: 'Tradicional',
+            volume: 473,
+            zero: false,
+            status: 'pending',
+          });
+        }
+
+        $('zipQueueHeader').classList.remove('hidden');
+        $('zipSummary').textContent = `${zipQueueItems.length} foto(s) nova(s) na fila • ${skippedDup} já importada(s) pulada(s)` + (skippedDate ? ` • ${skippedDate} fora de dez.` : '');
+        renderZipQueue();
+
+        if (zipQueueItems.length) {
+          showStatus(`ZIP lido! ${zipQueueItems.length} foto(s) nova(s) pronta(s) para revisão.`, 'ok');
+        } else {
+          showStatus('Nenhuma foto nova encontrada neste ZIP (todas já foram importadas ou estão fora do filtro de data).', 'info');
+        }
+      } catch (err) {
+        showStatus(`Erro ao ler ZIP: ${err.message}`, 'err');
+      }
+    }
+
+    function renderZipQueue() {
+      const container = $('zipQueue');
+      if (!zipQueueItems.length) {
+        container.innerHTML = '';
+        return;
+      }
+
+      container.innerHTML = zipQueueItems
+        .map((it) => {
+          const dtStr = toDatetimeLocalValue(it.dateObj);
+          const badge = it.status === 'saved'
+            ? '<span class="pill saved">✅ Salvo</span>'
+            : it.status === 'rejected'
+            ? '<span class="pill dup">🚨 Enviado ao VAR</span>'
+            : '<span class="pill">Pendente</span>';
+
+          return `
+            <div class="queue-item" id="${it.uid}">
+              <img class="queue-thumb" src="${it.previewUrl}" alt="${escapeHtml(it.filename)}" />
+              <div>
+                <div class="queue-meta">
+                  <span><strong>${escapeHtml(it.filename)}</strong></span>
+                  ${badge}
+                </div>
+                <div class="form-grid">
+                  <div class="field">
+                    <label>Participante</label>
+                    <input data-f="sender" list="usersDatalist" value="${escapeHtml(it.sender)}" />
+                  </div>
+                  <div class="field">
+                    <label>Data e Hora</label>
+                    <input data-f="date" type="datetime-local" value="${dtStr}" />
+                  </div>
+                  <div class="field">
+                    <label>Marca</label>
+                    <input data-f="marca" list="brandsDatalist" value="${escapeHtml(it.marca)}" />
+                  </div>
+                  <div class="field">
+                    <label>Sabor</label>
+                    <input data-f="sabor" list="flavorsDatalist" value="${escapeHtml(it.sabor)}" />
+                  </div>
+                  <div class="field">
+                    <label>Volume (ml)</label>
+                    <select data-f="volume">
+                      <option value="250" ${it.volume === 250 ? 'selected' : ''}>250 ml</option>
+                      <option value="269" ${it.volume === 269 ? 'selected' : ''}>269 ml</option>
+                      <option value="355" ${it.volume === 355 ? 'selected' : ''}>355 ml</option>
+                      <option value="473" ${it.volume === 473 ? 'selected' : ''}>473 ml</option>
+                    </select>
+                  </div>
+                  <label class="checkbox-row">
+                    <input data-f="zero" type="checkbox" ${it.zero ? 'checked' : ''} />
+                    Zero Açúcar
+                  </label>
+                </div>
+                <div class="queue-actions">
+                  <button class="btn btn-primary btn-sm" data-act="save" ${it.status !== 'pending' ? 'disabled' : ''}>✅ Aprovar e Salvar</button>
+                  <button class="btn btn-cyan btn-sm" data-act="ai" ${it.status !== 'pending' ? 'disabled' : ''}>✨ Ler com Gemini</button>
+                  <button class="btn btn-danger btn-sm" data-act="var" ${it.status !== 'pending' ? 'disabled' : ''}>🚨 Mandar pro VAR</button>
+                  <button class="btn btn-sm" data-act="remove">Ignorar</button>
+                </div>
+              </div>
+            </div>`;
+        })
+        .join('');
+
+      zipQueueItems.forEach((it) => {
+        const card = $(it.uid);
+        if (!card) return;
+
+        card.querySelector('[data-act="save"]').addEventListener('click', () => salvarItemFila(it, card));
+        card.querySelector('[data-act="ai"]').addEventListener('click', () => lerItemFilaComIA(it, card));
+        card.querySelector('[data-act="var"]').addEventListener('click', () => mandarItemProVar(it, card));
+        card.querySelector('[data-act="remove"]').addEventListener('click', () => {
+          zipQueueItems = zipQueueItems.filter((x) => x.uid !== it.uid);
+          renderZipQueue();
+        });
+      });
+    }
+
+    async function salvarItemFila(it, card) {
+      const btn = card.querySelector('[data-act="save"]');
+      btn.disabled = true;
+      btn.textContent = 'Salvando...';
+
+      try {
+        const nome = card.querySelector('[data-f="sender"]').value;
+        const dtVal = card.querySelector('[data-f="date"]').value;
+        const marca = card.querySelector('[data-f="marca"]').value;
+        const sabor = card.querySelector('[data-f="sabor"]').value;
+        const volume = Number(card.querySelector('[data-f="volume"]').value);
+        const zero = card.querySelector('[data-f="zero"]').checked;
+
+        await salvarRegistroNoSupabase({
+          nome,
+          marca,
+          sabor,
+          zero,
+          volume,
+          cafeina: estimarCafeina(volume),
+          preco: estimarPreco(marca, volume),
+          criadoEmIso: new Date(dtVal).toISOString(),
+          fileBlob: it.blob,
+          mimeType: it.mimeType,
+          hash: it.hash,
+        });
+
+        it.status = 'saved';
+        renderZipQueue();
+        await carregarDadosExistentes();
+        showStatus(`+1 ponto salvo para ${nome} (${marca} ${sabor})!`, 'ok');
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = '✅ Aprovar e Salvar';
+        showStatus(`Erro ao salvar: ${err.message}`, 'err');
+      }
+    }
+
+    async function lerItemFilaComIA(it, card) {
+      const btn = card.querySelector('[data-act="ai"]');
+      btn.disabled = true;
+      btn.textContent = 'Lendo...';
+      try {
+        const res = await analisarFotoComGeminiBrowser(it.blob, it.mimeType);
+        if (!res.eh_energetico_lata) {
+          showStatus(`IA sinalizou rejeição em ${it.filename}: ${res.motivo_rejeicao || 'não parece energético em lata'}`, 'err');
+        } else {
+          card.querySelector('[data-f="marca"]').value = res.marca || 'Outra';
+          card.querySelector('[data-f="sabor"]').value = res.sabor || 'Tradicional';
+          card.querySelector('[data-f="volume"]').value = [250, 269, 355, 473].includes(Number(res.volume_ml)) ? String(res.volume_ml) : '473';
+          card.querySelector('[data-f="zero"]').checked = Boolean(res.zero_acucar);
+          showStatus(`Campos preenchidos pela IA para ${it.sender}!`, 'ok');
+        }
+      } catch (err) {
+        showStatus(`Erro na leitura com Gemini: ${err.message}`, 'err');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '✨ Ler com Gemini';
+      }
+    }
+
+    async function mandarItemProVar(it, card) {
+      const motivo = prompt('Motivo da rejeição para aparecer no VAR:', 'Não é energético em lata (regra 2)');
+      if (!motivo) return;
+
+      const nome = card.querySelector('[data-f="sender"]').value;
+      const dtVal = card.querySelector('[data-f="date"]').value;
+      const pid = nome.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, '_');
+
+      const { error } = await sb.from('rejeicoes').insert({
+        participante_id: pid,
+        participante_nome: nome.trim(),
+        motivo: motivo.trim(),
+        criado_em: new Date(dtVal).toISOString(),
+      });
+
+      if (error) {
+        showStatus(`Erro ao salvar no VAR: ${error.message}`, 'err');
+      } else {
+        it.status = 'rejected';
+        renderZipQueue();
+        showStatus(`Rejeição de ${nome} registrada no VAR!`, 'ok');
+      }
+    }
+
+    // Eventos Drag & Drop do ZIP
+    const dropzone = $('zipDropzone');
+    dropzone.addEventListener('click', () => $('zipInput').click());
+    dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
+    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+    dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('dragover');
+      const file = e.dataTransfer.files?.[0];
+      if (file) processarZipWhatsApp(file);
+    });
+    $('zipInput').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (file) processarZipWhatsApp(file);
+    });
+
+    $('btnSaveAll').addEventListener('click', async () => {
+      const pendentes = zipQueueItems.filter((x) => x.status === 'pending');
+      if (!pendentes.length) return;
+      for (const it of pendentes) {
+        const card = $(it.uid);
+        if (card) await salvarItemFila(it, card);
+      }
+      showStatus('Fila concluída! Placar atualizado no Supabase.', 'ok');
+    });
+
+    $('btnAiAll').addEventListener('click', async () => {
+      const pendentes = zipQueueItems.filter((x) => x.status === 'pending');
+      for (const it of pendentes) {
+        const card = $(it.uid);
+        if (card) await lerItemFilaComIA(it, card);
+      }
+    });
+
+    // ======================== CADASTRO MANUAL ========================
+    $('mVolume').addEventListener('change', (e) => {
+      $('mCaffeine').value = estimarCafeina(e.target.value);
+      $('mPrice').value = estimarPreco($('mBrand').value, e.target.value).toFixed(2);
+    });
+    $('mBrand').addEventListener('change', (e) => {
+      $('mPrice').value = estimarPreco(e.target.value, $('mVolume').value).toFixed(2);
+    });
+
+    $('mPhoto').addEventListener('change', (e) => {
+      const f = e.target.files?.[0];
+      const img = $('mPreview');
+      if (f) {
+        img.src = URL.createObjectURL(f);
+        img.classList.add('show');
+      } else {
+        img.classList.remove('show');
+      }
+    });
+
+    $('btnManualAi').addEventListener('click', async () => {
+      const f = $('mPhoto').files?.[0];
+      if (!f) {
+        showStatus('Selecione uma foto da lata primeiro.', 'err');
+        return;
+      }
+      try {
+        showStatus('Analisando foto com Gemini...', 'info');
+        const res = await analisarFotoComGeminiBrowser(f, f.type || 'image/jpeg');
+        if (!res.eh_energetico_lata) {
+          showStatus(`IA rejeitou: ${res.motivo_rejeicao || 'não parece energético em lata'}`, 'err');
+          return;
+        }
+        $('mBrand').value = res.marca || 'Outra';
+        $('mFlavor').value = res.sabor || 'Tradicional';
+        $('mVolume').value = [250, 269, 355, 473].includes(Number(res.volume_ml)) ? String(res.volume_ml) : '473';
+        $('mZero').checked = Boolean(res.zero_acucar);
+        $('mCaffeine').value = estimarCafeina($('mVolume').value);
+        $('mPrice').value = estimarPreco($('mBrand').value, $('mVolume').value).toFixed(2);
+        showStatus('Campos preenchidos pela IA!', 'ok');
+      } catch (err) {
+        showStatus(`Erro no Gemini: ${err.message}`, 'err');
+      }
+    });
+
+    $('manualForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = $('btnManualSave');
+      btn.disabled = true;
+      btn.textContent = 'Salvando...';
+
+      try {
+        const file = $('mPhoto').files?.[0] || null;
+        let hash = null;
+        if (file) {
+          hash = await sha256Hex(await file.arrayBuffer());
+          if (existingHashes.has(hash)) {
+            throw new Error('Essa exata foto já foi cadastrada anteriormente!');
+          }
+        }
+
+        await salvarRegistroNoSupabase({
+          nome: $('mUser').value,
+          marca: $('mBrand').value,
+          sabor: $('mFlavor').value,
+          zero: $('mZero').checked,
+          volume: Number($('mVolume').value),
+          cafeina: Number($('mCaffeine').value),
+          preco: Number($('mPrice').value),
+          criadoEmIso: new Date($('mDate').value).toISOString(),
+          fileBlob: file,
+          mimeType: file?.type || 'image/jpeg',
+          hash,
+        });
+
+        showStatus(`+1 ponto registrado para ${$('mUser').value}!`, 'ok');
+        $('mPhoto').value = '';
+        $('mPreview').classList.remove('show');
+        $('mDate').value = toDatetimeLocalValue(new Date());
+        await carregarDadosExistentes();
+      } catch (err) {
+        showStatus(`Erro ao salvar: ${err.message}`, 'err');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '⚡ Salvar Ponto no Supabase';
+      }
+    });
+
+    $('varForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const nome = $('vUser').value.trim();
+      const motivo = $('vReason').value.trim();
+      const pid = nome.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, '_');
+
+      const { error } = await sb.from('rejeicoes').insert({
+        participante_id: pid,
+        participante_nome: nome,
+        motivo,
+      });
+
+      if (error) {
+        showStatus(`Erro ao salvar no VAR: ${error.message}`, 'err');
+      } else {
+        showStatus(`Tentativa barrada de ${nome} registrada no VAR!`, 'ok');
+        $('vReason').value = '';
+      }
+    });
+
+    verificarSessaoInicial();
+  </script>
+</body>
+</html>
