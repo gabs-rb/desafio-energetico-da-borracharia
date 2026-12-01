@@ -32,6 +32,7 @@
       line-height: 1.5;
       min-height: 100vh;
       padding: 24px 16px 64px;
+      overflow-x: hidden;
     }
 
     .container { max-width: 1120px; margin: 0 auto; }
@@ -44,11 +45,11 @@
       gap: 14px;
       margin-bottom: 24px;
     }
-    h1 { font-size: clamp(1.4rem, 3vw, 2rem); font-weight: 800; letter-spacing: -0.02em; }
+    h1 { font-size: clamp(1.35rem, 3.5vw, 2rem); font-weight: 800; letter-spacing: -0.02em; }
     h1 span { color: var(--lime); }
     .subtitle { color: var(--muted); font-size: 0.9rem; margin-top: 2px; }
 
-    .header-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .header-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 
     .card {
       background: var(--surface);
@@ -66,42 +67,30 @@
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--text);
-      padding: 9px 15px;
+      padding: 9px 14px;
       border-radius: 10px;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 600;
       cursor: pointer;
       transition: transform 0.1s ease, border-color 0.15s ease, opacity 0.15s ease;
       text-decoration: none;
+      min-height: 38px;
     }
     .btn:hover { border-color: var(--cyan); }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-primary {
-      background: var(--lime);
-      color: #090d12;
-      border-color: var(--lime);
-      font-weight: 800;
-    }
+    .btn-primary { background: var(--lime); color: #090d12; border-color: var(--lime); font-weight: 800; }
     .btn-primary:hover { border-color: #d9ff4d; opacity: 0.92; }
-    .btn-cyan {
-      background: rgba(0, 229, 255, 0.14);
-      color: var(--cyan);
-      border-color: rgba(0, 229, 255, 0.45);
-    }
-    .btn-danger {
-      background: rgba(255, 77, 109, 0.14);
-      color: #fda4af;
-      border-color: rgba(255, 77, 109, 0.45);
-    }
-    .btn-sm { padding: 6px 11px; font-size: 0.8rem; border-radius: 8px; }
+    .btn-cyan { background: rgba(0, 229, 255, 0.14); color: var(--cyan); border-color: rgba(0, 229, 255, 0.45); }
+    .btn-danger { background: rgba(255, 77, 109, 0.14); color: #fda4af; border-color: rgba(255, 77, 109, 0.45); }
+    .btn-sm { padding: 6px 11px; font-size: 0.8rem; border-radius: 8px; min-height: 34px; }
 
     .form-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
       gap: 14px;
     }
     .field { display: flex; flex-direction: column; gap: 6px; }
-    .field label { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+    .field label { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
     .field input, .field select, .field textarea {
       background: var(--surface-2);
       border: 1px solid var(--border);
@@ -110,18 +99,17 @@
       border-radius: 10px;
       font-size: 0.9rem;
       font-family: inherit;
+      min-height: 40px;
     }
-    .field input:focus, .field select:focus, .field textarea:focus {
-      outline: none;
-      border-color: var(--lime);
-    }
+    .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--lime); }
+
     .checkbox-row {
       display: flex;
       align-items: center;
       gap: 8px;
       font-size: 0.9rem;
       color: var(--text);
-      padding-top: 24px;
+      padding-top: 22px;
       cursor: pointer;
     }
     .checkbox-row input { width: 18px; height: 18px; accent-color: var(--lime); }
@@ -138,10 +126,10 @@
       background: transparent;
       border: 1px solid transparent;
       color: var(--muted);
-      padding: 9px 16px;
+      padding: 9px 14px;
       border-radius: 10px;
       font-weight: 700;
-      font-size: 0.9rem;
+      font-size: 0.86rem;
       cursor: pointer;
     }
     .tab-btn.active {
@@ -156,17 +144,14 @@
       border: 2px dashed var(--border);
       background: rgba(24, 34, 50, 0.55);
       border-radius: 16px;
-      padding: 32px 20px;
+      padding: 28px 16px;
       text-align: center;
       cursor: pointer;
       transition: border-color 0.15s ease, background 0.15s ease;
     }
-    .dropzone.dragover {
-      border-color: var(--lime);
-      background: rgba(198, 255, 0, 0.08);
-    }
+    .dropzone.dragover { border-color: var(--lime); background: rgba(198, 255, 0, 0.08); }
     .dropzone-icon { font-size: 2.2rem; margin-bottom: 8px; }
-    .dropzone p { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+    .dropzone p { color: var(--muted); font-size: 0.88rem; margin-top: 4px; }
 
     .status-bar {
       padding: 11px 14px;
@@ -180,7 +165,6 @@
     .status-bar.err { background: rgba(255, 77, 109, 0.12); border: 1px solid rgba(255, 77, 109, 0.4); color: #fecdd3; }
     .status-bar.info { background: rgba(0, 229, 255, 0.12); border: 1px solid rgba(0, 229, 255, 0.4); color: #cffafe; }
 
-    /* ZIP Queue */
     .queue-toolbar {
       display: flex;
       justify-content: space-between;
@@ -220,17 +204,12 @@
       font-size: 0.84rem;
       color: var(--muted);
     }
-    .queue-actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 12px;
-    }
+    .queue-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
     .pill {
       display: inline-block;
       padding: 3px 9px;
       border-radius: 999px;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 700;
       background: rgba(0, 229, 255, 0.15);
       color: var(--cyan);
@@ -238,31 +217,69 @@
     .pill.dup { background: rgba(255, 183, 3, 0.15); color: #fde68a; }
     .pill.saved { background: rgba(198, 255, 0, 0.18); color: var(--lime); }
 
-    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-    th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid var(--border); }
-    th { color: var(--muted); font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.04em; }
-
-    pre.sql-box {
-      background: #070a0f;
+    /* Participantes */
+    .profile-card {
+      display: grid;
+      grid-template-columns: 74px 1fr;
+      gap: 14px;
+      align-items: start;
+      background: var(--surface-2);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 14px;
       padding: 14px;
-      font-size: 0.78rem;
-      overflow-x: auto;
-      color: #cbd5e1;
-      margin-top: 10px;
-      white-space: pre;
     }
+    @media (max-width: 640px) { .profile-card { grid-template-columns: 1fr; } }
+    .avatar-big {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: 2px solid var(--lime);
+      background: #0b111b;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.3rem;
+      color: var(--lime);
+      overflow: hidden;
+    }
+    .avatar-big img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* VAR admin */
+    .var-admin-item {
+      background: rgba(255, 77, 109, 0.08);
+      border: 1px solid rgba(255, 77, 109, 0.3);
+      border-radius: 14px;
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; min-width: 480px; }
+    th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.04em; }
 
     .hidden { display: none !important; }
-    .preview-manual {
-      max-height: 170px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      margin-top: 10px;
-      display: none;
-    }
+    .preview-manual { max-height: 170px; border-radius: 10px; border: 1px solid var(--border); margin-top: 10px; display: none; }
     .preview-manual.show { display: block; }
+
+    .score-select {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      min-height: 34px;
+    }
+
+    @media (max-width: 600px) {
+      body { padding: 16px 12px 48px; }
+      .card { padding: 14px; }
+      .tabs { gap: 6px; }
+      .tab-btn { flex: 1; text-align: center; padding: 8px 8px; font-size: 0.78rem; }
+      .checkbox-row { padding-top: 6px; }
+    }
   </style>
 </head>
 <body>
@@ -270,11 +287,16 @@
     <header>
       <div>
         <h1>🔒 Admin • <span>Desafio do Energético</span></h1>
-        <p class="subtitle">Importe o ZIP exportado do WhatsApp ou cadastre latas manualmente direto no Supabase</p>
+        <p class="subtitle">Importe o ZIP do WhatsApp, gerencie o VAR, nomes/apelidos e fotos dos participantes</p>
       </div>
       <div class="header-actions">
-        <a href="./index.html" class="btn btn-sm">🌐 Ver Site Público</a>
-        <button id="btnCopyScore" class="btn btn-cyan btn-sm hidden">📋 Copiar Placar p/ WhatsApp</button>
+        <a href="./index.html" class="btn btn-sm">🌐 Ver Site</a>
+        <select id="scoreFormatSelect" class="score-select hidden" title="Formato dos nomes no placar do WhatsApp">
+          <option value="ambos">Placar: Nome (Apelido)</option>
+          <option value="nome">Placar: Só Nomes</option>
+          <option value="apelido">Placar: Só Apelidos</option>
+        </select>
+        <button id="btnCopyScore" class="btn btn-cyan btn-sm hidden">📋 Copiar Placar WhatsApp</button>
         <button id="btnLogout" class="btn btn-danger btn-sm hidden">Sair</button>
       </div>
     </header>
@@ -284,7 +306,7 @@
     <!-- ======================== TELA DE LOGIN ======================== -->
     <div id="authSection">
       <div class="card">
-        <h2 style="font-size:1.1rem;margin-bottom:14px;">1. Conectar ao Supabase</h2>
+        <h2 style="font-size:1.08rem;margin-bottom:14px;">1. Conectar ao Supabase</h2>
         <div class="form-grid" style="margin-bottom:16px;">
           <div class="field">
             <label>Supabase Project URL</label>
@@ -296,10 +318,10 @@
           </div>
         </div>
 
-        <h2 style="font-size:1.1rem;margin-bottom:12px;">2. Login de Administrador</h2>
+        <h2 style="font-size:1.08rem;margin-bottom:12px;">2. Login de Administrador</h2>
         <div class="form-grid" style="margin-bottom:16px;">
           <div class="field">
-            <label>E-mail do admin (criado em Authentication → Users)</label>
+            <label>E-mail do admin</label>
             <input id="loginEmail" type="email" placeholder="voce@email.com" />
           </div>
           <div class="field">
@@ -308,50 +330,17 @@
           </div>
         </div>
         <button id="btnLogin" class="btn btn-primary">Entrar no Painel Admin</button>
-
-        <details style="margin-top:18px;color:var(--muted);font-size:0.86rem;">
-          <summary style="cursor:pointer;color:var(--cyan);font-weight:600;">
-            📋 Primeira vez? Clique aqui para copiar o SQL de permissão (rodar 1x no Supabase)
-          </summary>
-          <p style="margin-top:8px;">
-            1. Crie seu usuário em <strong>Authentication → Users → Add user</strong> (marque <em>Auto Confirm User</em>) e desative cadastros públicos em <strong>Authentication → Sign In / Providers → Allow new users to sign up</strong>.<br/>
-            2. Cole e execute o SQL abaixo no <strong>SQL Editor</strong> do Supabase para liberar escrita apenas para você logado:
-          </p>
-          <pre id="sqlPolicies" class="sql-box">-- Permissões de escrita apenas para admin autenticado
-DROP POLICY IF EXISTS "Admin insere registros" ON public.registros;
-CREATE POLICY "Admin insere registros" ON public.registros
-  FOR INSERT TO authenticated WITH CHECK (true);
-
-DROP POLICY IF EXISTS "Admin exclui registros" ON public.registros;
-CREATE POLICY "Admin exclui registros" ON public.registros
-  FOR DELETE TO authenticated USING (true);
-
-DROP POLICY IF EXISTS "Admin insere rejeicoes" ON public.rejeicoes;
-CREATE POLICY "Admin insere rejeicoes" ON public.rejeicoes
-  FOR INSERT TO authenticated WITH CHECK (true);
-
-DROP POLICY IF EXISTS "Admin exclui rejeicoes" ON public.rejeicoes;
-CREATE POLICY "Admin exclui rejeicoes" ON public.rejeicoes
-  FOR DELETE TO authenticated USING (true);
-
-DROP POLICY IF EXISTS "Admin sobe fotos energeticos" ON storage.objects;
-CREATE POLICY "Admin sobe fotos energeticos" ON storage.objects
-  FOR INSERT TO authenticated WITH CHECK (bucket_id = 'energeticos');
-
-DROP POLICY IF EXISTS "Admin exclui fotos energeticos" ON storage.objects;
-CREATE POLICY "Admin exclui fotos energeticos" ON storage.objects
-  FOR DELETE TO authenticated USING (bucket_id = 'energeticos');</pre>
-          <button id="btnCopySql" class="btn btn-sm" style="margin-top:10px;">📋 Copiar SQL</button>
-        </details>
       </div>
     </div>
 
     <!-- ======================== PAINEL ADMIN LOGADO ======================== -->
     <div id="adminSection" class="hidden">
       <div class="tabs">
-        <button class="tab-btn active" data-tab="tabZip">📦 Importar ZIP do WhatsApp</button>
+        <button class="tab-btn active" data-tab="tabZip">📦 Importar ZIP</button>
         <button class="tab-btn" data-tab="tabManual">➕ Cadastro Manual</button>
-        <button class="tab-btn" data-tab="tabManage">🗂️ Gerenciar Registros</button>
+        <button class="tab-btn" data-tab="tabVar">🚨 Gerenciar VAR</button>
+        <button class="tab-btn" data-tab="tabUsers">👥 Participantes & Fotos</button>
+        <button class="tab-btn" data-tab="tabManage">🗂️ Registros</button>
       </div>
 
       <!-- TAB 1: IMPORTAR ZIP -->
@@ -361,7 +350,7 @@ CREATE POLICY "Admin exclui fotos energeticos" ON storage.objects
             <div class="dropzone-icon">📦</div>
             <strong>Arraste o arquivo .ZIP exportado do WhatsApp aqui</strong>
             <p>No celular: Dados do grupo → Exportar conversa → <strong>Incluir mídia</strong></p>
-            <p style="margin-top:6px;font-size:0.8rem;">O painel lê o <code>_chat.txt</code>, preenche participante + data/hora automaticamente e pula fotos já importadas.</p>
+            <p style="margin-top:6px;font-size:0.8rem;">Lê o <code>_chat.txt</code>, preenche participante + data/hora automaticamente e pula fotos já importadas.</p>
             <input id="zipInput" type="file" accept=".zip" class="hidden" />
           </div>
 
@@ -374,13 +363,13 @@ CREATE POLICY "Admin exclui fotos energeticos" ON storage.objects
               </select>
             </div>
             <div class="field">
-              <label>Chave Gemini API (opcional — só se quiser botão ✨ Auto-ler lata)</label>
-              <input id="geminiKeyInput" type="password" placeholder="AIza... (salva só neste navegador)" />
+              <label>Chave Gemini API (salva só neste navegador)</label>
+              <input id="geminiKeyInput" type="password" placeholder="AIza..." />
             </div>
           </div>
 
           <div id="zipQueueHeader" class="queue-toolbar hidden">
-            <div id="zipSummary" style="font-size:0.9rem;color:var(--muted);"></div>
+            <div id="zipSummary" style="font-size:0.88rem;color:var(--muted);"></div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button id="btnAiAll" class="btn btn-cyan btn-sm">✨ Ler todas com Gemini</button>
               <button id="btnAiSaveAll" class="btn btn-primary btn-sm">⚡ Ler e Salvar Tudo (IA)</button>
@@ -395,12 +384,12 @@ CREATE POLICY "Admin exclui fotos energeticos" ON storage.objects
       <!-- TAB 2: CADASTRO MANUAL -->
       <div id="tabManual" class="tab-panel">
         <div class="card">
-          <h2 style="font-size:1.05rem;margin-bottom:14px;">➕ Registrar energético manualmente</h2>
+          <h2 style="font-size:1.05rem;margin-bottom:14px;">➕ Registrar bebida manualmente</h2>
           <form id="manualForm">
             <div class="form-grid">
               <div class="field">
-                <label>Participante *</label>
-                <input id="mUser" list="usersDatalist" required placeholder="Ex: Lucas" />
+                <label>Participante (nome no WhatsApp ou real) *</label>
+                <input id="mUser" list="usersDatalist" required placeholder="Ex: Gui" />
               </div>
               <div class="field">
                 <label>Marca *</label>
@@ -416,7 +405,7 @@ CREATE POLICY "Admin exclui fotos energeticos" ON storage.objects
               </div>
               <div class="field">
                 <label>Cafeína (mg)</label>
-                <input id="mCaffeine" type="number" value="151" min="0" max="500" />
+                <input id="mCaffeine" type="number" value="151" min="0" max="1000" />
               </div>
               <div class="field">
                 <label>Preço estimado (R$)</label>
@@ -450,7 +439,7 @@ CREATE POLICY "Admin exclui fotos energeticos" ON storage.objects
           <form id="varForm" class="form-grid" style="align-items:end;">
             <div class="field">
               <label>Participante *</label>
-              <input id="vUser" list="usersDatalist" required placeholder="Ex: Thiago" />
+              <input id="vUser" list="usersDatalist" required placeholder="Ex: Jaay" />
             </div>
             <div class="field">
               <label>Motivo *</label>
@@ -463,20 +452,73 @@ CREATE POLICY "Admin exclui fotos energeticos" ON storage.objects
         </div>
       </div>
 
-      <!-- TAB 3: GERENCIAR -->
+      <!-- TAB 3: GERENCIAR VAR -->
+      <div id="tabVar" class="tab-panel">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
+            <div>
+              <h2 style="font-size:1.05rem;">🚨 Administrar Barrados pela IA (VAR)</h2>
+              <p class="subtitle">Edite o motivo, exclua falsos positivos ou converta em ponto no cadastro manual.</p>
+            </div>
+            <button id="btnRefreshVar" class="btn btn-sm">🔄 Atualizar</button>
+          </div>
+          <div id="varAdminList" class="queue-list"></div>
+        </div>
+      </div>
+
+      <!-- TAB 4: PARTICIPANTES & AVATARES -->
+      <div id="tabUsers" class="tab-panel">
+        <div class="card">
+          <h2 style="font-size:1.05rem;margin-bottom:12px;">➕ Adicionar ou traduzir novo participante</h2>
+          <p class="subtitle" style="margin-bottom:14px;">Mapeie como o contato aparece salvo no seu WhatsApp para o Nome Real e Apelido exibidos no site (o nome do WhatsApp fica mascarado no site público).</p>
+          <form id="newParticipantForm">
+            <div class="form-grid">
+              <div class="field">
+                <label>Nome exato no seu WhatsApp *</label>
+                <input id="npWhats" required placeholder="Ex: Amor Maravilhosa Fantástica Falcão" />
+              </div>
+              <div class="field">
+                <label>Nome Real (exibido no site) *</label>
+                <input id="npReal" required placeholder="Ex: Ana" />
+              </div>
+              <div class="field">
+                <label>Apelido</label>
+                <input id="npNick" placeholder="Ex: Rockie Hawk" />
+              </div>
+              <div class="field">
+                <label>Foto do participante (opcional)</label>
+                <input id="npAvatar" type="file" accept="image/*" />
+              </div>
+            </div>
+            <div style="margin-top:14px;">
+              <button type="submit" class="btn btn-primary btn-sm">💾 Salvar Participante</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
+            <h2 style="font-size:1.05rem;">👥 Participantes cadastrados e detectados</h2>
+            <button id="btnRefreshUsers" class="btn btn-sm">🔄 Atualizar</button>
+          </div>
+          <div id="participantsList" class="queue-list"></div>
+        </div>
+      </div>
+
+      <!-- TAB 5: GERENCIAR REGISTROS -->
       <div id="tabManage" class="tab-panel">
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:10px;">
             <h2 style="font-size:1.05rem;">Últimos registros salvos</h2>
             <button id="btnRefreshList" class="btn btn-sm">🔄 Atualizar</button>
           </div>
-          <div style="overflow-x:auto;">
+          <div class="table-wrap">
             <table>
               <thead>
                 <tr>
                   <th>Data/Hora</th>
                   <th>Participante</th>
-                  <th>Energético</th>
+                  <th>Bebida</th>
                   <th>Vol.</th>
                   <th>Ação</th>
                 </tr>
@@ -489,7 +531,6 @@ CREATE POLICY "Admin exclui fotos energeticos" ON storage.objects
     </div>
   </div>
 
-  <!-- Autocompletes -->
   <datalist id="usersDatalist"></datalist>
   <datalist id="brandsDatalist">
     <option value="Monster"></option>
@@ -530,7 +571,7 @@ CREATE POLICY "Admin exclui fotos energeticos" ON storage.objects
 
   <script>
     // =========================================================================
-    // OPCIONAL: você pode fixar seus dados aqui ou preencher direto na tela
+    // CONFIGURAÇÃO PADRÃO DO SUPABASE (Publishable Key)
     // =========================================================================
     const DEFAULT_CONFIG = {
       SUPABASE_URL: 'https://nxpazwlegysdoderchme.supabase.co',
@@ -539,12 +580,37 @@ CREATE POLICY "Admin exclui fotos energeticos" ON storage.objects
       CHALLENGE_YEAR: 2026,
     };
 
+    const DEFAULT_PARTICIPANTES = [
+      { whatsapp_nome: 'Amor Maravilhosa Fantástica Falcão', nome_real: 'Ana', apelido: 'Rockie Hawk', avatar_url: null },
+      { whatsapp_nome: 'Gui', nome_real: 'Guilherme', apelido: 'YamiYugi', avatar_url: null },
+      { whatsapp_nome: 'Gabriel Bueno', nome_real: 'Gabriel', apelido: 'Bruxeiro', avatar_url: null },
+      { whatsapp_nome: 'Jaay', nome_real: 'Beto', apelido: 'BetoBorracheiro', avatar_url: null },
+      { whatsapp_nome: 'Samira Guterres Papaguloso', nome_real: 'Samira', apelido: 'Papaguloso', avatar_url: null },
+      { whatsapp_nome: 'Sona Lezi', nome_real: 'Sona', apelido: 'Sona Catilanga', avatar_url: null },
+    ];
+
     let sb = null;
     let existingHashes = new Set();
     let existingRegistros = [];
+    let existingRejeicoes = [];
+    let profileMap = new Map();
     let zipQueueItems = [];
+    let modelosGeminiDescobertos = null;
 
     const $ = (id) => document.getElementById(id);
+
+    function normKey(s) {
+      return String(s || '').trim().toLowerCase();
+    }
+
+    function slugify(s) {
+      return String(s || 'user')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '_')
+        .replace(/^_|_$/g, '');
+    }
 
     function showStatus(msg, type = 'info') {
       const el = $('statusBar');
@@ -571,6 +637,26 @@ CREATE POLICY "Admin exclui fotos energeticos" ON storage.objects
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
+    }
+
+    function getProfile(rawName) {
+      const k = normKey(rawName);
+      if (profileMap.has(k)) return profileMap.get(k);
+      return { whatsapp_nome: rawName, nome_real: rawName, apelido: '', avatar_url: null, unmapped: true };
+    }
+
+    function getDisplayName(rawName, mode = 'ambos') {
+      const p = getProfile(rawName);
+      const nome = (p.nome_real || rawName || '').trim();
+      const apelido = (p.apelido || '').trim();
+      if (mode === 'apelido') return apelido || nome;
+      if (mode === 'ambos') return apelido ? `${nome} (${apelido})` : nome;
+      return nome;
+    }
+
+    function getInitials(name) {
+      const parts = String(name || '?').trim().split(/\s+/);
+      return ((parts[0]?.[0] || '') + (parts[1]?.[0] || parts[0]?.[1] || '')).toUpperCase();
     }
 
     function estimarCafeina(ml) {
@@ -607,6 +693,11 @@ CREATE POLICY "Admin exclui fotos energeticos" ON storage.objects
       sb = window.supabase.createClient(url.trim(), key.trim());
     }
 
+    function ativarAba(tabId) {
+      document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabId));
+      document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('active', p.id === tabId));
+    }
+
     // ======================== LOGIN & SESSÃO ========================
     async function verificarSessaoInicial() {
       const cfg = getSavedConfig();
@@ -619,7 +710,7 @@ CREATE POLICY "Admin exclui fotos energeticos" ON storage.objects
         initSupabaseClient(cfg.url, cfg.key);
         const { data } = await sb.auth.getSession();
         if (data?.session) {
-          entrarNoPainel();
+          await entrarNoPainel();
         }
       }
     }
@@ -629,6 +720,7 @@ CREATE POLICY "Admin exclui fotos energeticos" ON storage.objects
       $('adminSection').classList.remove('hidden');
       $('btnLogout').classList.remove('hidden');
       $('btnCopyScore').classList.remove('hidden');
+      $('scoreFormatSelect').classList.remove('hidden');
       await carregarDadosExistentes();
     }
 
@@ -664,46 +756,56 @@ CREATE POLICY "Admin exclui fotos energeticos" ON storage.objects
       $('authSection').classList.remove('hidden');
       $('btnLogout').classList.add('hidden');
       $('btnCopyScore').classList.add('hidden');
+      $('scoreFormatSelect').classList.add('hidden');
       showStatus('Sessão encerrada.', 'info');
-    });
-
-    $('btnCopySql').addEventListener('click', async () => {
-      await navigator.clipboard.writeText($('sqlPolicies').textContent);
-      showStatus('SQL copiado! Cole no SQL Editor do Supabase e clique em Run.', 'ok');
     });
 
     $('geminiKeyInput').addEventListener('change', (e) => {
       localStorage.setItem('de_gemini_key', e.target.value.trim());
+      modelosGeminiDescobertos = null;
     });
 
-    // ======================== TABS ========================
     document.querySelectorAll('.tab-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
-        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
-        btn.classList.add('active');
-        $(btn.dataset.tab).classList.add('active');
-      });
+      btn.addEventListener('click', () => ativarAba(btn.dataset.tab));
     });
 
-    // ======================== DADOS EXISTENTES ========================
+    // ======================== CARREGAMENTO DE DADOS ========================
     async function carregarDadosExistentes() {
-      const { data, error } = await sb
-        .from('registros')
-        .select('*')
-        .order('criado_em', { ascending: false })
-        .limit(1000);
+      const [regRes, varRes, partRes] = await Promise.all([
+        sb.from('registros').select('*').order('criado_em', { ascending: false }).limit(1000),
+        sb.from('rejeicoes').select('*').order('criado_em', { ascending: false }).limit(300),
+        sb.from('participantes').select('*').order('nome_real', { ascending: true }),
+      ]);
 
-      if (error) {
-        showStatus(`Erro ao ler registros: ${error.message}`, 'err');
+      if (regRes.error) {
+        showStatus(`Erro ao ler registros: ${regRes.error.message}`, 'err');
         return;
       }
 
-      existingRegistros = data || [];
+      existingRegistros = regRes.data || [];
+      existingRejeicoes = varRes.data || [];
       existingHashes = new Set(existingRegistros.map((r) => r.foto_hash));
 
-      const users = [...new Set(existingRegistros.map((r) => r.participante_nome))].sort();
-      $('usersDatalist').innerHTML = users.map((u) => `<option value="${escapeHtml(u)}"></option>`).join('');
+      profileMap = new Map();
+      for (const p of DEFAULT_PARTICIPANTES) {
+        profileMap.set(normKey(p.whatsapp_nome), p);
+      }
+      if (!partRes.error && Array.isArray(partRes.data)) {
+        for (const p of partRes.data) {
+          profileMap.set(normKey(p.whatsapp_nome), p);
+        }
+      }
+
+      // Autocomplete de participantes (traz tanto nomes do WhatsApp quanto cadastrados)
+      const allWhatsNames = new Set([
+        ...[...profileMap.values()].map((p) => p.whatsapp_nome),
+        ...existingRegistros.map((r) => r.participante_nome),
+        ...existingRejeicoes.map((r) => r.participante_nome),
+      ]);
+      $('usersDatalist').innerHTML = [...allWhatsNames]
+        .sort()
+        .map((u) => `<option value="${escapeHtml(u)}">${escapeHtml(getDisplayName(u))}</option>`)
+        .join('');
 
       for (const r of existingRegistros) {
         adicionarOpcaoDatalist('brandsDatalist', r.marca);
@@ -711,8 +813,11 @@ CREATE POLICY "Admin exclui fotos energeticos" ON storage.objects
       }
 
       renderTabelaGerenciamento();
+      renderVarAdmin();
+      renderParticipantesAdmin(allWhatsNames);
     }
 
+    // ======================== TAB 5: GERENCIAR REGISTROS ========================
     function renderTabelaGerenciamento() {
       const tbody = $('manageTableBody');
       if (!existingRegistros.length) {
@@ -721,7 +826,7 @@ CREATE POLICY "Admin exclui fotos energeticos" ON storage.objects
       }
 
       tbody.innerHTML = existingRegistros
-        .slice(0, 60)
+        .slice(0, 80)
         .map((r) => {
           const dt = new Intl.DateTimeFormat('pt-BR', {
             day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit',
@@ -729,7 +834,7 @@ CREATE POLICY "Admin exclui fotos energeticos" ON storage.objects
           return `
             <tr>
               <td>${dt}</td>
-              <td><strong>${escapeHtml(r.participante_nome)}</strong></td>
+              <td><strong>${escapeHtml(getDisplayName(r.participante_nome))}</strong></td>
               <td>${escapeHtml(r.marca)} • ${escapeHtml(r.sabor)}${r.zero_acucar ? ' (Zero)' : ''}</td>
               <td>${r.volume_ml}ml</td>
               <td><button class="btn btn-danger btn-sm" data-del="${r.id}">🗑️</button></td>
@@ -741,9 +846,8 @@ CREATE POLICY "Admin exclui fotos energeticos" ON storage.objects
         btn.addEventListener('click', async () => {
           if (!confirm('Excluir este registro do placar?')) return;
           const { error } = await sb.from('registros').delete().eq('id', Number(btn.dataset.del));
-          if (error) {
-            showStatus(`Erro ao excluir: ${error.message}`, 'err');
-          } else {
+          if (error) showStatus(`Erro ao excluir: ${error.message}`, 'err');
+          else {
             showStatus('Registro excluído.', 'ok');
             await carregarDadosExistentes();
           }
@@ -753,42 +857,336 @@ CREATE POLICY "Admin exclui fotos energeticos" ON storage.objects
 
     $('btnRefreshList').addEventListener('click', carregarDadosExistentes);
 
-    // ======================== COPIAR PLACAR WHATSAPP ========================
-    $('btnCopyScore').addEventListener('click', async () => {
-      const map = new Map();
-      for (const r of existingRegistros) {
-        map.set(r.participante_nome, (map.get(r.participante_nome) || 0) + 1);
+    // ======================== TAB 3: GERENCIAR VAR ========================
+    function renderVarAdmin() {
+      const box = $('varAdminList');
+      if (!existingRejeicoes.length) {
+        box.innerHTML = '<div style="color:var(--muted);">Nenhum item no VAR até o momento.</div>';
+        return;
       }
-      const ranking = [...map.entries()].sort((a, b) => b[1] - a[1]);
-      const medalhas = ['🥇', '🥈', '🥉'];
-      const linhas = ranking.length
-        ? ranking.map(([nome, pts], i) => `${medalhas[i] || `${i + 1}.`} ${nome}: ${pts}`).join('\n')
-        : 'Ninguém pontuou ainda!';
 
-      const siteUrl = DEFAULT_CONFIG.SITE_URL || window.location.href.replace(/admin\.html.*$/, 'index.html');
-      const texto = [
-        '⚡ DESAFIO DO ENERGÉTICO — DEZEMBRO ⚡',
-        '',
-        '🏆 PLACAR ATUALIZADO:',
-        linhas,
-        '',
-        `📊 Total do grupo: ${existingRegistros.length} lata(s)`,
-        `🌐 Métricas ao vivo: ${siteUrl}`,
-        '',
-        '📋 REGRAS:',
-        '1. Cada energético vale 1 ponto',
-        '2. Só vale energético de lata',
-        '3. Mande foto do energético como comprovante',
-        '4. Qualquer marca permitida',
-        '5. Válido de 1 a 31 de dezembro',
-        '6. Sem premiação — Divirtam-se!',
-      ].join('\n');
+      box.innerHTML = existingRejeicoes
+        .map((x) => {
+          const dt = new Intl.DateTimeFormat('pt-BR', {
+            day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit',
+          }).format(new Date(x.criado_em));
+          return `
+            <div class="var-admin-item" data-var-id="${x.id}">
+              <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+                <div>
+                  <strong>${escapeHtml(getDisplayName(x.participante_nome))}</strong>
+                  <span style="color:var(--muted);font-size:0.78rem;"> (WhatsApp: ${escapeHtml(x.participante_nome)})</span>
+                </div>
+                <span style="color:var(--muted);font-size:0.8rem;">${dt}</span>
+              </div>
+              <div class="field">
+                <label>Motivo exibido no site</label>
+                <input data-var-reason type="text" value="${escapeHtml(x.motivo)}" />
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-cyan btn-sm" data-var-save="${x.id}">💾 Salvar motivo</button>
+                <button class="btn btn-primary btn-sm" data-var-approve="${x.id}">✅ Liberar e dar ponto</button>
+                <button class="btn btn-danger btn-sm" data-var-del="${x.id}">🗑️ Remover do VAR</button>
+              </div>
+            </div>`;
+        })
+        .join('');
 
-      await navigator.clipboard.writeText(texto);
-      showStatus('Placar copiado! Agora é só colar na descrição do grupo no WhatsApp.', 'ok');
+      box.querySelectorAll('[data-var-save]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const id = Number(btn.dataset.varSave);
+          const card = box.querySelector(`[data-var-id="${id}"]`);
+          const motivo = card.querySelector('[data-var-reason]').value.trim();
+          const { error } = await sb.from('rejeicoes').update({ motivo }).eq('id', id);
+          if (error) showStatus(`Erro ao atualizar VAR (rode o novo supabase_completo.sql): ${error.message}`, 'err');
+          else {
+            showStatus('Motivo atualizado no VAR!', 'ok');
+            await carregarDadosExistentes();
+          }
+        });
+      });
+
+      box.querySelectorAll('[data-var-del]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          if (!confirm('Remover esta entrada do VAR?')) return;
+          const { error } = await sb.from('rejeicoes').delete().eq('id', Number(btn.dataset.varDel));
+          if (error) showStatus(`Erro ao excluir do VAR: ${error.message}`, 'err');
+          else {
+            showStatus('Removido do VAR.', 'ok');
+            await carregarDadosExistentes();
+          }
+        });
+      });
+
+      box.querySelectorAll('[data-var-approve]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const id = Number(btn.dataset.varApprove);
+          const item = existingRejeicoes.find((r) => r.id === id);
+          if (!item) return;
+          await sb.from('rejeicoes').delete().eq('id', id);
+          $('mUser').value = item.participante_nome;
+          $('mDate').value = toDatetimeLocalValue(new Date(item.criado_em));
+          ativarAba('tabManual');
+          await carregarDadosExistentes();
+          showStatus(`Removido do VAR! Complete os dados da bebida de ${getDisplayName(item.participante_nome)} e clique em Salvar.`, 'info');
+        });
+      });
+    }
+
+    $('btnRefreshVar').addEventListener('click', carregarDadosExistentes);
+
+    // ======================== TAB 4: PARTICIPANTES & FOTOS ========================
+    async function subirAvatarNoStorage(whatsappNome, file) {
+      const ext = (file.type || '').includes('png') ? 'png' : (file.type || '').includes('webp') ? 'webp' : 'jpg';
+      const path = `avatars/${slugify(whatsappNome)}_${Date.now()}.${ext}`;
+      const { error } = await sb.storage
+        .from('energeticos')
+        .upload(path, file, { contentType: file.type || 'image/jpeg', upsert: true });
+      if (error) throw new Error(`Erro ao subir avatar: ${error.message}`);
+      const { data } = sb.storage.from('energeticos').getPublicUrl(path);
+      return data?.publicUrl || null;
+    }
+
+    function renderParticipantesAdmin(allWhatsNames) {
+      const box = $('participantsList');
+      const lista = [...allWhatsNames]
+        .filter((n) => n && n.trim())
+        .map((raw) => getProfile(raw))
+        .sort((a, b) => (a.unmapped ? -1 : 1) - (b.unmapped ? -1 : 1) || (a.nome_real || '').localeCompare(b.nome_real || '', 'pt-BR'));
+
+      box.innerHTML = lista
+        .map((p, idx) => {
+          const avHtml = p.avatar_url
+            ? `<img src="${escapeHtml(p.avatar_url)}" alt="${escapeHtml(p.nome_real)}" />`
+            : escapeHtml(getInitials(p.nome_real || p.whatsapp_nome));
+          const tag = p.unmapped
+            ? '<span class="pill dup">Novo do WhatsApp (sem tradução)</span>'
+            : '<span class="pill saved">Mapeado</span>';
+
+          return `
+            <div class="profile-card" data-pidx="${idx}">
+              <div class="avatar-big">${avHtml}</div>
+              <div>
+                <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+                  <div style="font-size:0.84rem;color:var(--muted);">WhatsApp: <strong style="color:var(--text);">${escapeHtml(p.whatsapp_nome)}</strong></div>
+                  ${tag}
+                </div>
+                <div class="form-grid">
+                  <div class="field">
+                    <label>Nome Real</label>
+                    <input data-p="real" value="${escapeHtml(p.nome_real || p.whatsapp_nome)}" />
+                  </div>
+                  <div class="field">
+                    <label>Apelido</label>
+                    <input data-p="nick" value="${escapeHtml(p.apelido || '')}" placeholder="Opcional" />
+                  </div>
+                  <div class="field">
+                    <label>Trocar foto de perfil</label>
+                    <input data-p="file" type="file" accept="image/*" />
+                  </div>
+                </div>
+                <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+                  <button class="btn btn-primary btn-sm" data-psave="${idx}">💾 Salvar alterações</button>
+                </div>
+              </div>
+            </div>`;
+        })
+        .join('');
+
+      box.querySelectorAll('[data-psave]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const idx = Number(btn.dataset.psave);
+          const p = lista[idx];
+          const card = box.querySelector(`[data-pidx="${idx}"]`);
+          const nomeReal = card.querySelector('[data-p="real"]').value.trim() || p.whatsapp_nome;
+          const apelido = card.querySelector('[data-p="nick"]').value.trim();
+          const file = card.querySelector('[data-p="file"]').files?.[0] || null;
+
+          btn.disabled = true;
+          btn.textContent = 'Salvando...';
+          try {
+            let avatarUrl = p.avatar_url || null;
+            if (file) avatarUrl = await subirAvatarNoStorage(p.whatsapp_nome, file);
+
+            const { error } = await sb.from('participantes').upsert({
+              whatsapp_nome: p.whatsapp_nome,
+              nome_real: nomeReal,
+              apelido,
+              avatar_url: avatarUrl,
+            });
+            if (error) throw error;
+
+            showStatus(`Perfil de ${nomeReal} atualizado!`, 'ok');
+            await carregarDadosExistentes();
+          } catch (err) {
+            showStatus(`Erro ao salvar participante (rode o novo supabase_completo.sql): ${err.message}`, 'err');
+            btn.disabled = false;
+            btn.textContent = '💾 Salvar alterações';
+          }
+        });
+      });
+    }
+
+    $('newParticipantForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const whatsappNome = $('npWhats').value.trim();
+      const nomeReal = $('npReal').value.trim();
+      const apelido = $('npNick').value.trim();
+      const file = $('npAvatar').files?.[0] || null;
+
+      try {
+        let avatarUrl = null;
+        if (file) avatarUrl = await subirAvatarNoStorage(whatsappNome, file);
+
+        const { error } = await sb.from('participantes').upsert({
+          whatsapp_nome: whatsappNome,
+          nome_real: nomeReal,
+          apelido,
+          avatar_url: avatarUrl,
+        });
+        if (error) throw error;
+
+        $('npWhats').value = '';
+        $('npReal').value = '';
+        $('npNick').value = '';
+        $('npAvatar').value = '';
+        showStatus(`Participante ${nomeReal} salvo com sucesso!`, 'ok');
+        await carregarDadosExistentes();
+      } catch (err) {
+        showStatus(`Erro ao salvar participante: ${err.message}`, 'err');
+      }
     });
 
-    // ======================== GEMINI OPCIONAL (NO NAVEGADOR) ========================
+    $('btnRefreshUsers').addEventListener('click', carregarDadosExistentes);
+
+    // ======================== PLACAR WHATSAPP (FORMATAÇÃO PREMIUM) ========================
+    $('btnCopyScore').addEventListener('click', async () => {
+      const mode = $('scoreFormatSelect').value;
+      const map = new Map();
+      const marcasMap = new Map();
+      let totalMl = 0;
+      let totalCafeina = 0;
+      let totalZero = 0;
+
+      for (const r of existingRegistros) {
+        const k = normKey(r.participante_nome);
+        const cur = map.get(k) || { raw: r.participante_nome, pts: 0, ml: 0, madrugada: 0, combos: new Set() };
+        cur.pts += 1;
+        cur.ml += Number(r.volume_ml) || 250;
+        cur.combos.add(`${r.marca}::${r.sabor}`);
+        const h = Number(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', hour: '2-digit', hour12: false }).format(new Date(r.criado_em))) % 24;
+        if (h >= 0 && h < 5) cur.madrugada += 1;
+        map.set(k, cur);
+
+        totalMl += Number(r.volume_ml) || 250;
+        totalCafeina += Number(r.cafeina_mg) || 80;
+        if (r.zero_acucar) totalZero += 1;
+        const m = r.marca || 'Outra';
+        marcasMap.set(m, (marcasMap.get(m) || 0) + 1);
+      }
+
+      const ranking = [...map.values()].sort((a, b) => b.pts - a.pts || b.ml - a.ml);
+      const medalhas = ['🥇', '🥈', '🥉'];
+      const linhas = ranking.length
+        ? ranking.map((p, i) => `${medalhas[i] || `${i + 1}.`} *${getDisplayName(p.raw, mode)}* — *${p.pts}* ${p.pts === 1 ? 'pt' : 'pts'} _(${(p.ml / 1000).toFixed(1)}L)_`).join('\n')
+        : '_Ninguém pontuou ainda!_';
+
+      const topMarca = [...marcasMap.entries()].sort((a, b) => b[1] - a[1])[0];
+      const pctZero = existingRegistros.length ? Math.round((totalZero / existingRegistros.length) * 100) : 0;
+      const corujao = [...ranking].sort((a, b) => b.madrugada - a.madrugada)[0];
+      const sommelier = [...ranking].sort((a, b) => b.combos.size - a.combos.size)[0];
+      const siteUrl = DEFAULT_CONFIG.SITE_URL || window.location.href.replace(/admin\.html.*$/, 'index.html');
+
+      const destaques = [];
+      if (corujao && corujao.madrugada > 0) destaques.push(`🦉 Corujão: *${getDisplayName(corujao.raw, mode)}* (${corujao.madrugada})`);
+      if (sommelier && sommelier.combos.size > 1) destaques.push(`🎩 Sommelier: *${getDisplayName(sommelier.raw, mode)}* (${sommelier.combos.size} sabores)`);
+      if (topMarca) destaques.push(`👑 Marca líder: *${topMarca[0]}* (${topMarca[1]})`);
+
+      const blocos = [
+        '⚡ *DESAFIO DO ENERGÉTICO — DEZEMBRO* ⚡',
+        '━━━━━━━━━━━━━━━━━━',
+        '🏆 *PLACAR ATUALIZADO*',
+        linhas,
+        '',
+        '📊 *RESUMO DO GRUPO*',
+        `• Latas: *${existingRegistros.length}* | Litros: *${(totalMl / 1000).toFixed(1)} L*`,
+        `• Cafeína: *≈ ${Math.round(totalCafeina / 80)} xícaras de café*`,
+        `• Zero Açúcar: *${pctZero}%* | VAR: *${existingRejeicoes.length} barrada(s)*`,
+      ];
+
+      if (destaques.length) {
+        blocos.push('', '🏅 *DESTAQUES*', ...destaques);
+      }
+
+      blocos.push(
+        '',
+        `🌐 *Painel ao vivo:* ${siteUrl}`,
+        '━━━━━━━━━━━━━━━━━━',
+        '📋 _1 pt/lata • Só lata • Foto obrigatória • 1 a 31/dez • Sem prêmio, divirtam-se!_'
+      );
+
+      const texto = blocos.join('\n');
+      await navigator.clipboard.writeText(texto);
+      showStatus(`Placar copiado (${texto.length} caracteres — cabe perfeitamente na descrição ou chat do WhatsApp)!`, 'ok');
+    });
+
+    // ======================== GEMINI AUTO-DESCOBERTA (INALTERADO) ========================
+    async function descobrirModelosGemini(apiKey) {
+      if (modelosGeminiDescobertos && modelosGeminiDescobertos.length) {
+        return modelosGeminiDescobertos;
+      }
+
+      const listUrl = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`;
+      const res = await fetch(listUrl);
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(`Falha ao listar modelos da sua chave (HTTP ${res.status}): ${errData?.error?.message || 'verifique sua chave Gemini'}`);
+      }
+
+      const data = await res.json();
+      const disponiveis = (data.models || [])
+        .filter((m) => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+        .map((m) => m.name)
+        .filter((name) => {
+          const n = name.toLowerCase();
+          return n.includes('gemini') &&
+            !n.includes('embedding') &&
+            !n.includes('tts') &&
+            !n.includes('live') &&
+            !n.includes('imagen') &&
+            !n.includes('veo') &&
+            !n.includes('image-generation') &&
+            !n.includes('-image') &&
+            !n.includes('transcribe') &&
+            !n.includes('decision') &&
+            !n.includes('computer-use');
+        });
+
+      const pontuar = (name) => {
+        const n = name.toLowerCase();
+        let score = 0;
+        if (n.includes('flash')) score += 100;
+        if (n.includes('lite')) score += 20;
+        if (n.includes('gemini-3.8')) score += 50;
+        else if (n.includes('gemini-3.5')) score += 45;
+        else if (n.includes('gemini-3')) score += 40;
+        else if (n.includes('gemini-4')) score += 35;
+        else if (n.includes('gemini-2.5')) score += 30;
+        else if (n.includes('gemini-2.0')) score += 25;
+        if (n.includes('preview') || n.includes('exp')) score -= 10;
+        return score;
+      };
+
+      disponiveis.sort((a, b) => pontuar(b) - pontuar(a));
+      if (!disponiveis.length) {
+        throw new Error('Sua chave do Gemini não retornou nenhum modelo compatível com generateContent.');
+      }
+
+      modelosGeminiDescobertos = disponiveis;
+      console.log('Modelos Gemini disponíveis para sua chave:', disponiveis);
+      return disponiveis;
+    }
+
     async function analisarFotoComGeminiBrowser(blob, mimeType = 'image/jpeg') {
       const apiKey = $('geminiKeyInput').value.trim();
       if (!apiKey) throw new Error('Informe sua chave gratuita do Gemini no campo acima para usar o auto-preenchimento.');
@@ -801,7 +1199,7 @@ CREATE POLICY "Admin exclui fotos energeticos" ON storage.objects
       }
       const base64 = btoa(binary);
 
-      const modelos = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-2.5-flash-lite'];
+      const modelos = await descobrirModelosGemini(apiKey);
       const prompt = [
         'Analise a foto enviada no desafio de bebidas/energéticos.',
         'Aceite QUALQUER marca nova de energético ou qualquer outra bebida visível (refrigerante, pré-treino, isotônico, café, chá, suco, água com gás, etc.).',
@@ -816,10 +1214,12 @@ CREATE POLICY "Admin exclui fotos energeticos" ON storage.objects
         'preco_estimado_brl (number com preço médio estimado no Brasil em reais),',
         'motivo_rejeicao (string vazia se bebida_valida for true).'
       ].join(' ');
+
       let ultimoErro = 'Nenhum modelo respondeu';
 
-      for (const modelo of modelos) {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      for (const modelName of modelos.slice(0, 6)) {
+        const cleanName = modelName.startsWith('models/') ? modelName : `models/${modelName}`;
+        const url = `https://generativelanguage.googleapis.com/v1beta/${cleanName}:generateContent?key=${encodeURIComponent(apiKey)}`;
         const res = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -837,18 +1237,19 @@ CREATE POLICY "Admin exclui fotos energeticos" ON storage.objects
         if (res.ok) {
           const json = await res.json();
           const rawText = json.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
-          return JSON.parse(rawText);
+          const limpo = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+          return JSON.parse(limpo);
         }
 
         const errData = await res.json().catch(() => ({}));
-        ultimoErro = `HTTP ${res.status} (${modelo}): ${errData?.error?.message || 'erro desconhecido'}`;
-        if (res.status !== 404) break;
+        ultimoErro = `HTTP ${res.status} (${cleanName}): ${errData?.error?.message || 'erro desconhecido'}`;
+        if (res.status !== 404 && res.status !== 429) break;
       }
 
       throw new Error(ultimoErro);
     }
 
-    // ======================== SALVAR NO SUPABASE ========================
+    // ======================== SALVAR REGISTRO NO SUPABASE ========================
     async function salvarRegistroNoSupabase({ nome, marca, sabor, zero, volume, cafeina, preco, criadoEmIso, fileBlob, mimeType, hash }) {
       let fotoUrl = null;
       const finalHash = hash || `manual-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
@@ -865,10 +1266,8 @@ CREATE POLICY "Admin exclui fotos energeticos" ON storage.objects
         fotoUrl = pub?.publicUrl || null;
       }
 
-      const participanteId = nome.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, '_');
-
       const { error } = await sb.from('registros').insert({
-        participante_id: participanteId,
+        participante_id: slugify(nome),
         participante_nome: nome.trim(),
         marca: marca.trim() || 'Outra',
         sabor: sabor.trim() || 'Tradicional',
@@ -890,15 +1289,12 @@ CREATE POLICY "Admin exclui fotos energeticos" ON storage.objects
       const clean = text.replace(/[\u200e\u200f\u202a-\u202e\ufeff]/g, '');
       const lines = clean.split(/\r?\n/);
       const matches = [];
-
-      // Suporta formato Android ("01/12/2026 14:32 - Nome: msg") e iOS ("[01/12/2026, 14:32:10] Nome: msg")
       const lineRegex = /^\[?(\d{1,2})\/(\d{1,2})\/(\d{2,4}),?\s+(\d{1,2}):(\d{2})(?::(\d{2}))?\]?\s*(?:-\s*)?([^:]+?):\s*(.+)$/;
       const imgRegex = /([A-Za-z0-9_.\-]+\.(?:jpe?g|png|webp))/i;
 
       for (const line of lines) {
         const m = line.match(lineRegex);
         if (!m) continue;
-
         const [, dd, mm, yyyyRaw, hh, min, ss, sender, body] = m;
         const imgMatch = body.match(imgRegex);
         if (!imgMatch) continue;
@@ -906,12 +1302,10 @@ CREATE POLICY "Admin exclui fotos energeticos" ON storage.objects
         const year = yyyyRaw.length === 2 ? 2000 + Number(yyyyRaw) : Number(yyyyRaw);
         const month = Number(mm);
         const day = Number(dd);
-        const dateObj = new Date(year, month - 1, day, Number(hh), Number(min), Number(ss || 0));
-
         matches.push({
           sender: sender.trim(),
           filename: imgMatch[1].trim(),
-          dateObj,
+          dateObj: new Date(year, month - 1, day, Number(hh), Number(min), Number(ss || 0)),
           month,
         });
       }
@@ -926,8 +1320,6 @@ CREATE POLICY "Admin exclui fotos energeticos" ON storage.objects
       try {
         const zip = await JSZip.loadAsync(file);
         const allEntries = Object.values(zip.files).filter((f) => !f.dir);
-
-        // Localiza _chat.txt (ou qualquer .txt da conversa)
         const chatEntry =
           allEntries.find((f) => f.name.toLowerCase().endsWith('_chat.txt')) ||
           allEntries.find((f) => f.name.toLowerCase().endsWith('.txt'));
@@ -941,13 +1333,10 @@ CREATE POLICY "Admin exclui fotos energeticos" ON storage.objects
         const parsed = parseWhatsAppChat(chatText);
         const filterMode = $('zipDateFilter').value;
 
-        // Mapa rápido de arquivos de imagem no ZIP pelo basename
         const imageMap = new Map();
         for (const entry of allEntries) {
           const base = entry.name.split('/').pop().toLowerCase();
-          if (/\.(jpe?g|png|webp)$/i.test(base)) {
-            imageMap.set(base, entry);
-          }
+          if (/\.(jpe?g|png|webp)$/i.test(base)) imageMap.set(base, entry);
         }
 
         let skippedDup = 0;
@@ -958,13 +1347,11 @@ CREATE POLICY "Admin exclui fotos energeticos" ON storage.objects
             skippedDate += 1;
             continue;
           }
-
           const entry = imageMap.get(item.filename.toLowerCase());
           if (!entry) continue;
 
           const arrayBuf = await entry.async('arraybuffer');
           const hash = await sha256Hex(arrayBuf);
-
           if (existingHashes.has(hash)) {
             skippedDup += 1;
             continue;
@@ -976,7 +1363,6 @@ CREATE POLICY "Admin exclui fotos energeticos" ON storage.objects
             ? 'image/webp'
             : 'image/jpeg';
           const blob = new Blob([arrayBuf], { type: ext });
-          const previewUrl = URL.createObjectURL(blob);
 
           zipQueueItems.push({
             uid: `q_${zipQueueItems.length}_${Date.now()}`,
@@ -985,7 +1371,7 @@ CREATE POLICY "Admin exclui fotos energeticos" ON storage.objects
             filename: item.filename,
             blob,
             mimeType: ext,
-            previewUrl,
+            previewUrl: URL.createObjectURL(blob),
             hash,
             marca: 'Monster',
             sabor: 'Tradicional',
@@ -999,11 +1385,12 @@ CREATE POLICY "Admin exclui fotos energeticos" ON storage.objects
         $('zipSummary').textContent = `${zipQueueItems.length} foto(s) nova(s) na fila • ${skippedDup} já importada(s) pulada(s)` + (skippedDate ? ` • ${skippedDate} fora de dez.` : '');
         renderZipQueue();
 
-        if (zipQueueItems.length) {
-          showStatus(`ZIP lido! ${zipQueueItems.length} foto(s) nova(s) pronta(s) para revisão.`, 'ok');
-        } else {
-          showStatus('Nenhuma foto nova encontrada neste ZIP (todas já foram importadas ou estão fora do filtro de data).', 'info');
-        }
+        showStatus(
+          zipQueueItems.length
+            ? `ZIP lido! ${zipQueueItems.length} foto(s) nova(s) pronta(s) para revisão.`
+            : 'Nenhuma foto nova encontrada neste ZIP.',
+          zipQueueItems.length ? 'ok' : 'info'
+        );
       } catch (err) {
         showStatus(`Erro ao ler ZIP: ${err.message}`, 'err');
       }
@@ -1024,13 +1411,15 @@ CREATE POLICY "Admin exclui fotos energeticos" ON storage.objects
             : it.status === 'rejected'
             ? '<span class="pill dup">🚨 Enviado ao VAR</span>'
             : '<span class="pill">Pendente</span>';
+          const traduzido = getDisplayName(it.sender);
+          const hint = normKey(traduzido) !== normKey(it.sender) ? ` → no site: ${traduzido}` : '';
 
           return `
             <div class="queue-item" id="${it.uid}">
               <img class="queue-thumb" src="${it.previewUrl}" alt="${escapeHtml(it.filename)}" />
               <div>
                 <div class="queue-meta">
-                  <span><strong>${escapeHtml(it.filename)}</strong></span>
+                  <span><strong>${escapeHtml(it.filename)}</strong>${escapeHtml(hint)}</span>
                   ${badge}
                 </div>
                 <div class="form-grid">
@@ -1073,7 +1462,6 @@ CREATE POLICY "Admin exclui fotos energeticos" ON storage.objects
       zipQueueItems.forEach((it) => {
         const card = $(it.uid);
         if (!card) return;
-
         card.querySelector('[data-act="save"]').addEventListener('click', () => salvarItemFila(it, card));
         card.querySelector('[data-act="ai"]').addEventListener('click', () => lerItemFilaComIA(it, card));
         card.querySelector('[data-act="var"]').addEventListener('click', () => mandarItemProVar(it, card));
@@ -1114,7 +1502,7 @@ CREATE POLICY "Admin exclui fotos energeticos" ON storage.objects
         it.status = 'saved';
         renderZipQueue();
         await carregarDadosExistentes();
-        showStatus(`+1 ponto salvo para ${nome} (${marca} ${sabor})!`, 'ok');
+        showStatus(`+1 ponto salvo para ${getDisplayName(nome)} (${marca} ${sabor})!`, 'ok');
       } catch (err) {
         btn.disabled = false;
         btn.textContent = '✅ Aprovar e Salvar';
@@ -1154,6 +1542,7 @@ CREATE POLICY "Admin exclui fotos energeticos" ON storage.objects
         return true;
       } catch (err) {
         showStatus(`Erro na leitura com Gemini: ${err.message}`, 'err');
+        return false;
       } finally {
         btn.disabled = false;
         btn.textContent = '✨ Ler com Gemini';
@@ -1163,28 +1552,25 @@ CREATE POLICY "Admin exclui fotos energeticos" ON storage.objects
     async function mandarItemProVar(it, card) {
       const motivo = prompt('Motivo da rejeição para aparecer no VAR:', 'Não é energético em lata (regra 2)');
       if (!motivo) return;
-
       const nome = card.querySelector('[data-f="sender"]').value;
       const dtVal = card.querySelector('[data-f="date"]').value;
-      const pid = nome.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, '_');
 
       const { error } = await sb.from('rejeicoes').insert({
-        participante_id: pid,
+        participante_id: slugify(nome),
         participante_nome: nome.trim(),
         motivo: motivo.trim(),
         criado_em: new Date(dtVal).toISOString(),
       });
 
-      if (error) {
-        showStatus(`Erro ao salvar no VAR: ${error.message}`, 'err');
-      } else {
+      if (error) showStatus(`Erro ao salvar no VAR: ${error.message}`, 'err');
+      else {
         it.status = 'rejected';
         renderZipQueue();
-        showStatus(`Rejeição de ${nome} registrada no VAR!`, 'ok');
+        await carregarDadosExistentes();
+        showStatus(`Rejeição de ${getDisplayName(nome)} registrada no VAR!`, 'ok');
       }
     }
 
-    // Eventos Drag & Drop do ZIP
     const dropzone = $('zipDropzone');
     dropzone.addEventListener('click', () => $('zipInput').click());
     dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
@@ -1202,12 +1588,10 @@ CREATE POLICY "Admin exclui fotos energeticos" ON storage.objects
 
     $('btnSaveAll').addEventListener('click', async () => {
       const pendentes = zipQueueItems.filter((x) => x.status === 'pending');
-      if (!pendentes.length) return;
       for (const it of pendentes) {
         const card = $(it.uid);
         if (card) await salvarItemFila(it, card);
       }
-      showStatus('Fila concluída! Placar atualizado no Supabase.', 'ok');
     });
 
     $('btnAiAll').addEventListener('click', async () => {
@@ -1296,9 +1680,7 @@ CREATE POLICY "Admin exclui fotos energeticos" ON storage.objects
         let hash = null;
         if (file) {
           hash = await sha256Hex(await file.arrayBuffer());
-          if (existingHashes.has(hash)) {
-            throw new Error('Essa exata foto já foi cadastrada anteriormente!');
-          }
+          if (existingHashes.has(hash)) throw new Error('Essa exata foto já foi cadastrada anteriormente!');
         }
 
         await salvarRegistroNoSupabase({
@@ -1315,7 +1697,7 @@ CREATE POLICY "Admin exclui fotos energeticos" ON storage.objects
           hash,
         });
 
-        showStatus(`+1 ponto registrado para ${$('mUser').value}!`, 'ok');
+        showStatus(`+1 ponto registrado para ${getDisplayName($('mUser').value)}!`, 'ok');
         $('mPhoto').value = '';
         $('mPreview').classList.remove('show');
         $('mDate').value = toDatetimeLocalValue(new Date());
@@ -1332,19 +1714,18 @@ CREATE POLICY "Admin exclui fotos energeticos" ON storage.objects
       e.preventDefault();
       const nome = $('vUser').value.trim();
       const motivo = $('vReason').value.trim();
-      const pid = nome.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, '_');
 
       const { error } = await sb.from('rejeicoes').insert({
-        participante_id: pid,
+        participante_id: slugify(nome),
         participante_nome: nome,
         motivo,
       });
 
-      if (error) {
-        showStatus(`Erro ao salvar no VAR: ${error.message}`, 'err');
-      } else {
-        showStatus(`Tentativa barrada de ${nome} registrada no VAR!`, 'ok');
+      if (error) showStatus(`Erro ao salvar no VAR: ${error.message}`, 'err');
+      else {
+        showStatus(`Tentativa barrada de ${getDisplayName(nome)} registrada no VAR!`, 'ok');
         $('vReason').value = '';
+        await carregarDadosExistentes();
       }
     });
 
