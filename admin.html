@@ -677,6 +677,52 @@
       return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
     }
 
+    async function comprimirImagem(fileOrBlob, maxDim = 900, quality = 0.78) {
+      if (!fileOrBlob) return null;
+      try {
+        const bitmapUrl = URL.createObjectURL(fileOrBlob);
+        const img = await new Promise((resolve, reject) => {
+          const el = new Image();
+          el.onload = () => resolve(el);
+          el.onerror = reject;
+          el.src = bitmapUrl;
+        });
+        URL.revokeObjectURL(bitmapUrl);
+
+        let w = img.naturalWidth || img.width;
+        let h = img.naturalHeight || img.height;
+        if (w > maxDim || h > maxDim) {
+          if (w >= h) {
+            h = Math.round((h * maxDim) / w);
+            w = maxDim;
+          } else {
+            w = Math.round((w * maxDim) / h);
+            h = maxDim;
+          }
+        }
+
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+
+        const compressed = await new Promise((resolve) =>
+          canvas.toBlob((b) => resolve(b), 'image/jpeg', quality)
+        );
+        if (!compressed) return { blob: fileOrBlob, mimeType: fileOrBlob.type || 'image/jpeg' };
+        // Só usa a versão comprimida se realmente ficou menor
+        if (compressed.size < fileOrBlob.size) {
+          console.log(`Imagem comprimida: ${(fileOrBlob.size / 1024).toFixed(0)} KB -> ${(compressed.size / 1024).toFixed(0)} KB`);
+          return { blob: compressed, mimeType: 'image/jpeg' };
+        }
+        return { blob: fileOrBlob, mimeType: fileOrBlob.type || 'image/jpeg' };
+      } catch (err) {
+        console.warn('Falha ao comprimir imagem, enviando original:', err);
+        return { blob: fileOrBlob, mimeType: fileOrBlob.type || 'image/jpeg' };
+      }
+    }
+
     async function sha256Hex(arrayBuffer) {
       const hashBuf = await crypto.subtle.digest('SHA-256', arrayBuffer);
       return [...new Uint8Array(hashBuf)].map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -937,11 +983,14 @@
 
     // ======================== TAB 4: PARTICIPANTES & FOTOS ========================
     async function subirAvatarNoStorage(whatsappNome, file) {
-      const ext = (file.type || '').includes('png') ? 'png' : (file.type || '').includes('webp') ? 'webp' : 'jpg';
+      const comp = await comprimirImagem(file, 256, 0.80);
+      const finalBlob = comp?.blob || file;
+      const finalMime = comp?.mimeType || file.type || 'image/jpeg';
+      const ext = finalMime.includes('png') ? 'png' : finalMime.includes('webp') ? 'webp' : 'jpg';
       const path = `avatars/${slugify(whatsappNome)}_${Date.now()}.${ext}`;
       const { error } = await sb.storage
         .from('energeticos')
-        .upload(path, file, { contentType: file.type || 'image/jpeg', upsert: true });
+        .upload(path, finalBlob, { contentType: finalMime, upsert: true });
       if (error) throw new Error(`Erro ao subir avatar: ${error.message}`);
       const { data } = sb.storage.from('energeticos').getPublicUrl(path);
       return data?.publicUrl || null;
@@ -1255,11 +1304,14 @@
       const finalHash = hash || `manual-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
       if (fileBlob) {
-        const ext = (mimeType || '').includes('png') ? 'png' : (mimeType || '').includes('webp') ? 'webp' : 'jpg';
+        const comp = await comprimirImagem(fileBlob, 900, 0.78);
+        const finalBlob = comp?.blob || fileBlob;
+        const finalMime = comp?.mimeType || mimeType || 'image/jpeg';
+        const ext = finalMime.includes('png') ? 'png' : finalMime.includes('webp') ? 'webp' : 'jpg';
         const path = `${DEFAULT_CONFIG.CHALLENGE_YEAR}/${finalHash}.${ext}`;
         const { error: upErr } = await sb.storage
           .from('energeticos')
-          .upload(path, fileBlob, { contentType: mimeType || 'image/jpeg', upsert: true });
+          .upload(path, finalBlob, { contentType: finalMime, upsert: true });
 
         if (upErr) throw new Error(`Erro no upload da foto: ${upErr.message}`);
         const { data: pub } = sb.storage.from('energeticos').getPublicUrl(path);
