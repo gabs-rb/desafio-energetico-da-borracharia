@@ -4,6 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>⚡ Desafio do Energético — Dezembro</title>
+  <meta name="description" content="Placar ao vivo, cafeinômetro, mapa de calor, 12 prêmios fora da caixa e mural de provas do Desafio do Energético de Dezembro." />
+  <meta name="theme-color" content="#090d12" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="⚡ Desafio do Energético — Placar ao Vivo" />
+  <meta property="og:description" content="Acompanhe o ranking de dezembro, litros acumulados, marcas mais tomadas, prêmios fora da caixa e o VAR da IA!" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23090d12'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='40'%3E%E2%9A%A1%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
   <style>
     :root {
@@ -99,6 +105,52 @@
       background: var(--lime);
       color: #090d12;
     }
+
+
+    .refresh-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: border-color 0.15s ease, opacity 0.15s ease;
+    }
+    .refresh-btn:hover { border-color: var(--lime); }
+    .refresh-btn.cooldown { opacity: 0.72; color: var(--amber); border-color: rgba(255, 183, 3, 0.45); }
+
+    .funny-toast {
+      background: rgba(255, 183, 3, 0.12);
+      border: 1px solid rgba(255, 183, 3, 0.45);
+      color: #fde68a;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      margin-bottom: 18px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .funny-toast.show { display: flex; }
+
+    .load-more-wrap { text-align: center; margin-top: 16px; }
+    .load-more-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--cyan);
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .load-more-btn:hover { border-color: var(--cyan); }
 
     .live-pill {
       display: inline-flex;
@@ -356,6 +408,137 @@
       margin-top: 32px;
     }
 
+
+    /* Barra de Progresso de Dezembro */
+    .season-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+    }
+    .season-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.86rem;
+      margin-bottom: 8px;
+    }
+    .season-label { font-weight: 700; color: var(--text); }
+    .season-pct { color: var(--lime); font-weight: 800; font-size: 0.84rem; }
+    .season-track {
+      height: 8px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .season-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--lime));
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    /* Elementos clicáveis */
+    .clickable-user { cursor: pointer; transition: transform 0.12s ease, border-color 0.15s ease; }
+    .podium-slot.clickable-user:hover { transform: translateY(-3px); border-color: var(--cyan); }
+    tr.clickable-user:hover td { background: rgba(0, 229, 255, 0.06); }
+    .proof-card.clickable-photo { cursor: pointer; transition: transform 0.14s ease, border-color 0.15s ease; }
+    .proof-card.clickable-photo:hover { transform: translateY(-2px); border-color: var(--lime); }
+
+    /* Modais (Lightbox + Perfil Wrapped) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 12, 0.88);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      max-width: 520px;
+      width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 20px;
+      position: relative;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+    .modal-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 1rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .modal-close:hover { border-color: var(--lime); color: var(--lime); }
+    .lightbox-img {
+      width: 100%;
+      max-height: 68vh;
+      object-fit: contain;
+      border-radius: 12px;
+      background: #06090e;
+      display: block;
+      margin-bottom: 12px;
+    }
+    .wrapped-head {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+      padding-right: 36px;
+    }
+    .wrapped-kpis {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .wrapped-kpi {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .wrapped-kpi-lbl { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; }
+    .wrapped-kpi-val { font-size: 1.25rem; font-weight: 800; margin-top: 2px; }
+    .wrapped-list {
+      display: grid;
+      gap: 7px;
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+    .wrapped-list strong { color: var(--text); }
+    .wrapped-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+    .wrapped-chip {
+      background: rgba(198, 255, 0, 0.12);
+      border: 1px solid rgba(198, 255, 0, 0.35);
+      color: var(--lime);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
     /* Mobile polish */
     @media (max-width: 600px) {
       body { padding: 16px 12px 48px; }
@@ -395,8 +578,19 @@
           <span class="dot"></span>
           <span id="lastUpdated">Carregando dados...</span>
         </div>
+        <button id="btnManualRefresh" class="refresh-btn" type="button">🔄 Atualizar</button>
       </div>
     </header>
+
+    <div id="funnyToast" class="funny-toast"></div>
+
+    <div class="season-bar" id="seasonBar">
+      <div class="season-top">
+        <span class="season-label" id="seasonLabel">📅 Dezembro</span>
+        <span class="season-pct" id="seasonPct">0%</span>
+      </div>
+      <div class="season-track"><div class="season-fill" id="seasonFill"></div></div>
+    </div>
 
     <div class="kpi-grid" id="kpiGrid"></div>
 
@@ -421,6 +615,13 @@
             <tbody id="rankingTable"></tbody>
           </table>
         </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-title">📈 Corrida do Mês (Evolução Acumulada)</div>
+      <div class="card">
+        <div class="chart-box" style="height:290px;"><canvas id="raceChart"></canvas></div>
       </div>
     </section>
 
@@ -457,6 +658,7 @@
         <select id="filterBrand"><option value="">Todas as marcas</option></select>
       </div>
       <div class="gallery-grid" id="galleryGrid"></div>
+      <div id="galleryMoreWrap" class="load-more-wrap"></div>
     </section>
 
     <section>
@@ -468,6 +670,24 @@
       Desafio do Energético • 1 a 31 de dezembro • Sem premiação — só a glória (e a taquicardia) •
       <a href="./admin.html" style="color:var(--muted);text-decoration:none;">🔒 Admin</a>
     </footer>
+  </div>
+
+
+  <!-- Lightbox de Foto -->
+  <div id="photoLightbox" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-box" style="max-width:640px;">
+      <button type="button" class="modal-close" id="closeLightbox" aria-label="Fechar">✕</button>
+      <img id="lbImg" class="lightbox-img" src="" alt="Foto da lata" />
+      <div id="lbCaption"></div>
+    </div>
+  </div>
+
+  <!-- Card Individual do Participante (Wrapped) -->
+  <div id="profileModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <button type="button" class="modal-close" id="closeProfile" aria-label="Fechar">✕</button>
+      <div id="profileModalBody"></div>
+    </div>
   </div>
 
   <script>
@@ -493,8 +713,24 @@
     let allRejeicoes = [];
     let profileMap = new Map();
     let displayMode = localStorage.getItem('de_display_mode') || 'ambos';
+    let galleryLimit = 12;
+    const AUTO_REFRESH_MS = 5 * 60 * 1000; // 5 minutos
+    const MANUAL_COOLDOWN_MS = 2 * 60 * 1000; // 2 minutos
+    let nextManualRefreshAt = 0;
+    let cooldownIntervalId = null;
+    let funnyMsgIndex = 0;
+
+    const FUNNY_ADMIN_MSGS = [
+      '😴 Calma, jovem! O administrador não está online 24h atualizando o placar na mão. Tente de novo em {t}.',
+      '⚡ Segura a taquicardia! O admin saiu pra comprar outro energético e não está online agora. Volte em {t}.',
+      '🛋️ Sem pressa! O administrador está descansando (os dados são atualizados manualmente). Aguarde {t}.',
+      '🕵️‍♂️ Nem adianta apertar F5: o admin está offline vivendo a vida. Libera nova checagem em {t}.',
+    ];
     let brandsChartInstance = null;
     let flavorsChartInstance = null;
+    let raceChartInstance = null;
+    let lastRanking = [];
+    let lastLeaderBadges = new Map();
 
     function normKey(s) {
       return String(s || '').trim().toLowerCase();
@@ -723,7 +959,7 @@
             return `<div class="podium-slot ${cls}"><div class="podium-medal">${medal}</div><div class="podium-name">—</div><div class="podium-pts">0</div></div>`;
           }
           return `
-            <div class="podium-slot ${cls}">
+            <div class="podium-slot ${cls} clickable-user" data-open-user="${escapeHtml(normKey(p.rawName))}" title="Clique para ver o resumo individual">
               <div class="podium-medal">${medal}</div>
               ${renderAvatar(p.rawName, 'avatar-lg')}
               <div class="podium-name">${escapeHtml(getDisplayName(p.rawName))}</div>
@@ -737,7 +973,7 @@
         ? ranking
             .map(
               (p, i) => `
-              <tr>
+              <tr class="clickable-user" data-open-user="${escapeHtml(normKey(p.rawName))}" title="Clique para ver o resumo individual">
                 <td>${i + 1}º</td>
                 <td>
                   <div class="user-cell">
@@ -797,6 +1033,14 @@
         { icon: '🎉', title: 'Rei do Fim de Semana', winnerRaw: reiFds?.rawName, desc: reiFds ? `${reiFds.fds} lata(s) de sexta à noite até domingo` : 'Sem registros de fim de semana' },
         { icon: '🚨', title: 'Alvo do VAR', winnerRaw: alvoVar?.rawName, desc: alvoVar ? `${alvoVar.count} foto(s) barrada(s) pela IA` : 'Ninguém caiu no VAR ainda' },
       ];
+
+      lastLeaderBadges = new Map();
+      for (const c of cards) {
+        if (!c.winnerRaw) continue;
+        const k = normKey(c.winnerRaw);
+        if (!lastLeaderBadges.has(k)) lastLeaderBadges.set(k, []);
+        lastLeaderBadges.get(k).push(`${c.icon} ${c.title}`);
+      }
 
       document.getElementById('badgesGrid').innerHTML = cards
         .map((c) => {
@@ -923,15 +1167,28 @@
         (r) => (!uFilter || normKey(r.participante_nome) === uFilter) && (!bFilter || r.marca === bFilter)
       );
 
-      document.getElementById('galleryGrid').innerHTML = filtered.length
-        ? filtered
-            .slice(0, 24)
+      const visiveis = filtered.slice(0, galleryLimit);
+      const moreWrap = document.getElementById('galleryMoreWrap');
+      if (filtered.length > galleryLimit) {
+        const restantes = filtered.length - galleryLimit;
+        moreWrap.innerHTML = `<button type="button" class="load-more-btn" id="btnLoadMore">📸 Carregar mais fotos (${restantes} restante${restantes > 1 ? 's' : ''})</button>`;
+        document.getElementById('btnLoadMore').addEventListener('click', () => {
+          galleryLimit += 12;
+          renderGallery();
+        });
+      } else {
+        moreWrap.innerHTML = '';
+      }
+
+      document.getElementById('galleryGrid').innerHTML = visiveis.length
+        ? visiveis
             .map((r) => {
               const media = r.foto_url
                 ? `<img class="proof-media" src="${escapeHtml(r.foto_url)}" alt="${escapeHtml(r.marca)}" loading="lazy" />`
                 : `<div class="proof-media"><span style="font-size:2.4rem;">🥫</span></div>`;
+              const clickAttr = r.foto_url ? `data-lb-idx="${allRegistros.indexOf(r)}"` : '';
               return `
-                <div class="proof-card">
+                <div class="proof-card ${r.foto_url ? 'clickable-photo' : ''}" ${clickAttr}>
                   ${media}
                   <div class="proof-body">
                     <div class="user-cell">
@@ -965,10 +1222,160 @@
         : '<div class="card" style="color:var(--muted);">Nenhuma foto barrada pelo VAR até agora. Todo mundo seguindo as regras!</div>';
     }
 
+    function renderRaceChart(rows, ranking) {
+      if (raceChartInstance) raceChartInstance.destroy();
+      const canvas = document.getElementById('raceChart');
+      if (!rows.length || !ranking.length) return;
+
+      const topUsers = ranking.slice(0, 6);
+      const daySet = new Set(rows.map((r) => getBrParts(r.criado_em).dateKey));
+      const days = [...daySet].sort();
+      const labels = days.map((dk) => {
+        const [, mm, dd] = dk.split('-');
+        return `${dd}/${mm}`;
+      });
+
+      const palette = ['#c6ff00', '#00e5ff', '#ff4d6d', '#ffb703', '#a855f7', '#22c55e'];
+      const datasets = topUsers.map((u, idx) => {
+        let acc = 0;
+        const points = days.map((dk) => {
+          acc += u.dias.get(dk) || 0;
+          return acc;
+        });
+        return {
+          label: getDisplayName(u.rawName),
+          data: points,
+          borderColor: palette[idx % palette.length],
+          backgroundColor: palette[idx % palette.length],
+          borderWidth: 2.5,
+          pointRadius: days.length > 15 ? 2 : 3.5,
+          tension: 0.25,
+          fill: false,
+        };
+      });
+
+      raceChartInstance = new Chart(canvas, {
+        type: 'line',
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { labels: { color: '#f1f5f9', boxWidth: 12, font: { size: 12 } } },
+          },
+          scales: {
+            x: { ticks: { color: '#94a3b8' }, grid: { color: '#1e293b' } },
+            y: { beginAtZero: true, ticks: { color: '#94a3b8', precision: 0 }, grid: { color: '#1e293b' } },
+          },
+        },
+      });
+    }
+
+    function atualizarBarraDezembro() {
+      const now = new Date();
+      const start = new Date('2026-12-01T00:00:00-03:00');
+      const end = new Date('2026-12-31T23:59:59-03:00');
+      const lbl = document.getElementById('seasonLabel');
+      const pctEl = document.getElementById('seasonPct');
+      const fill = document.getElementById('seasonFill');
+
+      if (now < start) {
+        const diff = start - now;
+        const h = Math.floor(diff / 3600000);
+        const m = Math.floor((diff % 3600000) / 60000);
+        const s = Math.floor((diff % 60000) / 1000);
+        lbl.textContent = `⏳ Faltam ${h}h ${String(m).padStart(2, '0')}m ${String(s).padStart(2, '0')}s para começar o Desafio de Dezembro!`;
+        pctEl.textContent = '0%';
+        fill.style.width = '0%';
+      } else if (now <= end) {
+        const { dateKey } = getBrParts(now.toISOString());
+        const dia = Math.min(31, Math.max(1, Number(dateKey.split('-')[2]) || 1));
+        const faltam = 31 - dia;
+        const pct = Math.round((dia / 31) * 100);
+        lbl.textContent = faltam > 0
+          ? `📅 Dia ${dia} de 31 • Faltam ${faltam} dia${faltam > 1 ? 's' : ''} para encerrar`
+          : '🔥 ÚLTIMO DIA DO DESAFIO! (31 de dezembro)';
+        pctEl.textContent = `${pct}%`;
+        fill.style.width = `${pct}%`;
+      } else {
+        lbl.textContent = '🏁 Desafio de Dezembro encerrado • Placar Final Oficial';
+        pctEl.textContent = '100%';
+        fill.style.width = '100%';
+      }
+    }
+
+    function abrirPerfilParticipante(userNormKey) {
+      const idx = lastRanking.findIndex((u) => normKey(u.rawName) === userNormKey);
+      if (idx === -1) return;
+      const u = lastRanking[idx];
+      const prof = getProfile(u.rawName);
+      const nomePrincipal = getDisplayName(u.rawName);
+      const subNome = prof.apelido && displayMode === 'nome'
+        ? `Apelido: ${prof.apelido}`
+        : prof.apelido && displayMode === 'apelido'
+        ? `Nome: ${prof.nome_real}`
+        : `Posição #${idx + 1} no ranking`;
+
+      // Horário favorito do participante
+      const faixas = ['00–04h', '04–08h', '08–12h', '12–16h', '16–20h', '20–24h'];
+      const bucketCount = [0, 0, 0, 0, 0, 0];
+      for (const r of allRegistros) {
+        if (normKey(r.participante_nome) !== userNormKey) continue;
+        const h = getBrParts(r.criado_em).hour;
+        bucketCount[Math.min(5, Math.floor(h / 4))] += 1;
+      }
+      const peakIdx = bucketCount.indexOf(Math.max(...bucketCount));
+      const badges = lastLeaderBadges.get(userNormKey) || [];
+
+      document.getElementById('profileModalBody').innerHTML = `
+        <div class="wrapped-head">
+          ${renderAvatar(u.rawName, 'avatar-lg')}
+          <div>
+            <div style="font-size:1.15rem;font-weight:800;">${escapeHtml(nomePrincipal)}</div>
+            <div style="color:var(--muted);font-size:0.84rem;">#${idx + 1} no ranking • ${escapeHtml(subNome)}</div>
+          </div>
+        </div>
+        <div class="wrapped-kpis">
+          <div class="wrapped-kpi"><div class="wrapped-kpi-lbl">Total de Latas</div><div class="wrapped-kpi-val" style="color:var(--lime);">${u.latas}</div></div>
+          <div class="wrapped-kpi"><div class="wrapped-kpi-lbl">Volume Total</div><div class="wrapped-kpi-val" style="color:var(--cyan);">${(u.ml / 1000).toFixed(2)} L</div></div>
+          <div class="wrapped-kpi"><div class="wrapped-kpi-lbl">Cafeína</div><div class="wrapped-kpi-val">${u.cafeina} mg</div></div>
+          <div class="wrapped-kpi"><div class="wrapped-kpi-lbl">Zero Açúcar</div><div class="wrapped-kpi-val">${Math.round((u.zero / u.latas) * 100)}%</div></div>
+        </div>
+        <div class="wrapped-list">
+          <div>🥤 Marca favorita: <strong>${escapeHtml(u.favMarca)}</strong></div>
+          <div>⭐ Lata mais repetida: <strong>${escapeHtml(u.topCombo)}</strong></div>
+          <div>⏰ Horário mais frequente: <strong>${faixas[peakIdx]}</strong></div>
+          <div>🔥 Maior sequência: <strong>${u.melhorStreak} dia(s)</strong> • 💥 Máx. num dia: <strong>${u.maxNoMesmoDia}</strong></div>
+          <div>💸 Gasto estimado: <strong>R$ ${u.gasto.toFixed(0)}</strong> • 🚨 VAR: <strong>${u.varHits}</strong></div>
+        </div>
+        ${badges.length ? `<div style="font-size:0.78rem;color:var(--muted);margin-bottom:6px;text-transform:uppercase;">Prêmios que lidera agora</div><div class="wrapped-badges">${badges.map((b) => `<span class="wrapped-chip">${escapeHtml(b)}</span>`).join('')}</div>` : ''}
+      `;
+      document.getElementById('profileModal').classList.add('open');
+    }
+
+    function abrirLightbox(regIndex) {
+      const r = allRegistros[regIndex];
+      if (!r || !r.foto_url) return;
+      document.getElementById('lbImg').src = r.foto_url;
+      document.getElementById('lbCaption').innerHTML = `
+        <div class="user-cell" style="margin-bottom:6px;">
+          ${renderAvatar(r.participante_nome, 'avatar-sm')}
+          <strong>${escapeHtml(getDisplayName(r.participante_nome))}</strong>
+          <span style="color:var(--muted);font-size:0.8rem;">• ${formatDateBr(r.criado_em)}</span>
+        </div>
+        <div style="color:var(--cyan);font-size:0.9rem;font-weight:700;">
+          ${escapeHtml(r.marca)} • ${escapeHtml(r.sabor)}${r.zero_acucar ? ' (Zero Açúcar)' : ''} — ${r.volume_ml}ml
+        </div>`;
+      document.getElementById('photoLightbox').classList.add('open');
+    }
+
     function renderAll() {
       const ranking = calcularRanking(allRegistros, allRejeicoes);
+      lastRanking = ranking;
       renderKPIs(allRegistros, allRejeicoes);
       renderRanking(ranking);
+      renderRaceChart(allRegistros, ranking);
       renderBadges(ranking, allRejeicoes);
       renderCharts(allRegistros);
       renderHeatmap(allRegistros);
@@ -1012,13 +1419,93 @@
       }
     }
 
+    function formatarContagem(ms) {
+      const totalSeg = Math.max(1, Math.ceil(ms / 1000));
+      const min = Math.floor(totalSeg / 60);
+      const seg = totalSeg % 60;
+      return min > 0 ? `${min}m${String(seg).padStart(2, '0')}s` : `${seg}s`;
+    }
+
+    function mostrarAvisoEngracado(msRestante) {
+      const toast = document.getElementById('funnyToast');
+      const template = FUNNY_ADMIN_MSGS[funnyMsgIndex % FUNNY_ADMIN_MSGS.length];
+      funnyMsgIndex += 1;
+      toast.textContent = template.replace('{t}', formatarContagem(msRestante));
+      toast.classList.add('show');
+    }
+
+    function atualizarBotaoCooldown() {
+      const btn = document.getElementById('btnManualRefresh');
+      const restante = nextManualRefreshAt - Date.now();
+      if (restante <= 0) {
+        btn.classList.remove('cooldown');
+        btn.textContent = '🔄 Atualizar';
+        document.getElementById('funnyToast').classList.remove('show');
+        if (cooldownIntervalId) {
+          clearInterval(cooldownIntervalId);
+          cooldownIntervalId = null;
+        }
+        return;
+      }
+      btn.classList.add('cooldown');
+      btn.textContent = `⏳ ${formatarContagem(restante)}`;
+    }
+
+    function iniciarCooldownManual() {
+      nextManualRefreshAt = Date.now() + MANUAL_COOLDOWN_MS;
+      atualizarBotaoCooldown();
+      if (cooldownIntervalId) clearInterval(cooldownIntervalId);
+      cooldownIntervalId = setInterval(atualizarBotaoCooldown, 1000);
+    }
+
+    document.getElementById('btnManualRefresh').addEventListener('click', async () => {
+      const restante = nextManualRefreshAt - Date.now();
+      if (restante > 0) {
+        mostrarAvisoEngracado(restante);
+        return;
+      }
+      document.getElementById('btnManualRefresh').textContent = '🔄 Buscando...';
+      await loadData();
+      iniciarCooldownManual();
+      mostrarAvisoEngracado(MANUAL_COOLDOWN_MS);
+    });
+
     syncModeButtons();
     buildProfileMap([]);
-    document.getElementById('filterUser').addEventListener('change', renderGallery);
-    document.getElementById('filterBrand').addEventListener('change', renderGallery);
+    document.getElementById('filterUser').addEventListener('change', () => { galleryLimit = 12; renderGallery(); });
+    document.getElementById('filterBrand').addEventListener('change', () => { galleryLimit = 12; renderGallery(); });
+
+    // Delegação de cliques para abrir perfil e lightbox
+    document.addEventListener('click', (e) => {
+      const userEl = e.target.closest('[data-open-user]');
+      if (userEl) {
+        abrirPerfilParticipante(userEl.dataset.openUser);
+        return;
+      }
+      const lbEl = e.target.closest('[data-lb-idx]');
+      if (lbEl) {
+        abrirLightbox(Number(lbEl.dataset.lbIdx));
+      }
+    });
+
+    const closeModals = () => {
+      document.getElementById('photoLightbox').classList.remove('open');
+      document.getElementById('profileModal').classList.remove('open');
+    };
+    document.getElementById('closeLightbox').addEventListener('click', closeModals);
+    document.getElementById('closeProfile').addEventListener('click', closeModals);
+    document.getElementById('photoLightbox').addEventListener('click', (e) => { if (e.target.id === 'photoLightbox') closeModals(); });
+    document.getElementById('profileModal').addEventListener('click', (e) => { if (e.target.id === 'profileModal') closeModals(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModals(); });
+
+    atualizarBarraDezembro();
+    setInterval(atualizarBarraDezembro, 1000);
 
     loadData();
-    setInterval(loadData, 60000);
+    iniciarCooldownManual();
+    setInterval(() => {
+      if (document.visibilityState === 'visible') loadData();
+    }, AUTO_REFRESH_MS);
   </script>
 </body>
 </html>
