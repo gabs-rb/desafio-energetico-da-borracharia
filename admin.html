@@ -383,7 +383,8 @@ CREATE POLICY "Admin exclui fotos energeticos" ON storage.objects
             <div id="zipSummary" style="font-size:0.9rem;color:var(--muted);"></div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button id="btnAiAll" class="btn btn-cyan btn-sm">✨ Ler todas com Gemini</button>
-              <button id="btnSaveAll" class="btn btn-primary btn-sm">🚀 Salvar fila no Supabase</button>
+              <button id="btnAiSaveAll" class="btn btn-primary btn-sm">⚡ Ler e Salvar Tudo (IA)</button>
+              <button id="btnSaveAll" class="btn btn-sm">🚀 Salvar fila manualmente</button>
             </div>
           </div>
 
@@ -411,12 +412,7 @@ CREATE POLICY "Admin exclui fotos energeticos" ON storage.objects
               </div>
               <div class="field">
                 <label>Volume (ml)</label>
-                <select id="mVolume">
-                  <option value="250">250 ml</option>
-                  <option value="269">269 ml</option>
-                  <option value="355">355 ml</option>
-                  <option value="473" selected>473 ml</option>
-                </select>
+                <input id="mVolume" type="number" list="volumesDatalist" value="473" min="50" max="5000" />
               </div>
               <div class="field">
                 <label>Cafeína (mg)</label>
@@ -519,6 +515,18 @@ CREATE POLICY "Admin exclui fotos energeticos" ON storage.objects
     <option value="Pêssego"></option>
     <option value="Morango"></option>
   </datalist>
+  <datalist id="volumesDatalist">
+    <option value="250"></option>
+    <option value="269"></option>
+    <option value="310"></option>
+    <option value="350"></option>
+    <option value="355"></option>
+    <option value="473"></option>
+    <option value="500"></option>
+    <option value="600"></option>
+    <option value="1000"></option>
+    <option value="2000"></option>
+  </datalist>
 
   <script>
     // =========================================================================
@@ -542,6 +550,19 @@ CREATE POLICY "Admin exclui fotos energeticos" ON storage.objects
       const el = $('statusBar');
       el.textContent = msg;
       el.className = `status-bar show ${type}`;
+    }
+
+    function adicionarOpcaoDatalist(listId, valor) {
+      const v = (valor || '').trim();
+      if (!v) return;
+      const dl = $(listId);
+      if (!dl) return;
+      const existe = [...dl.options].some((o) => o.value.toLowerCase() === v.toLowerCase());
+      if (!existe) {
+        const opt = document.createElement('option');
+        opt.value = v;
+        dl.appendChild(opt);
+      }
     }
 
     function escapeHtml(str) {
@@ -684,6 +705,11 @@ CREATE POLICY "Admin exclui fotos energeticos" ON storage.objects
       const users = [...new Set(existingRegistros.map((r) => r.participante_nome))].sort();
       $('usersDatalist').innerHTML = users.map((u) => `<option value="${escapeHtml(u)}"></option>`).join('');
 
+      for (const r of existingRegistros) {
+        adicionarOpcaoDatalist('brandsDatalist', r.marca);
+        adicionarOpcaoDatalist('flavorsDatalist', r.sabor);
+      }
+
       renderTabelaGerenciamento();
     }
 
@@ -775,27 +801,51 @@ CREATE POLICY "Admin exclui fotos energeticos" ON storage.objects
       }
       const base64 = btoa(binary);
 
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
-      const prompt = 'Analise a foto de um desafio de energéticos em lata. Responda APENAS um JSON com: eh_energetico_lata (boolean), marca (string), sabor (string), zero_acucar (boolean), volume_ml (integer: 250, 269, 355 ou 473), motivo_rejeicao (string vazia se valido).';
+      const modelos = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-2.5-flash-lite'];
+      const prompt = [
+        'Analise a foto enviada no desafio de bebidas/energéticos.',
+        'Aceite QUALQUER marca nova de energético ou qualquer outra bebida visível (refrigerante, pré-treino, isotônico, café, chá, suco, água com gás, etc.).',
+        'Só marque bebida_valida = false se NÃO houver nenhuma bebida na imagem (ex: meme, print de conversa, foto aleatória sem bebida).',
+        'Responda APENAS um JSON válido com os campos:',
+        'bebida_valida (boolean),',
+        'marca (string com o nome exato da marca lida no rótulo, ex: "Monster", "Red Bull", "Celsius", "Coca-Cola", "Gatorade", etc.),',
+        'sabor (string com o sabor ou tipo da bebida em português, ex: "Manga Loco", "Tradicional", "Zero Ultra", "Limão", "Café Gelado"),',
+        'zero_acucar (boolean),',
+        'volume_ml (integer com o volume estimado em ml, ex: 250, 269, 310, 350, 355, 473, 500, 600),',
+        'cafeina_mg (integer com a cafeína total estimada em mg — use 0 se a bebida não tiver cafeína),',
+        'preco_estimado_brl (number com preço médio estimado no Brasil em reais),',
+        'motivo_rejeicao (string vazia se bebida_valida for true).'
+      ].join(' ');
+      let ultimoErro = 'Nenhum modelo respondeu';
 
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{
-            parts: [
-              { inline_data: { mime_type: mimeType, data: base64 } },
-              { text: prompt },
-            ],
-          }],
-          generationConfig: { responseMimeType: 'application/json', temperature: 0.1 },
-        }),
-      });
+      for (const modelo of modelos) {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{
+              parts: [
+                { inline_data: { mime_type: mimeType, data: base64 } },
+                { text: prompt },
+              ],
+            }],
+            generationConfig: { responseMimeType: 'application/json', temperature: 0.1 },
+          }),
+        });
 
-      if (!res.ok) throw new Error(`Gemini HTTP ${res.status}`);
-      const json = await res.json();
-      const rawText = json.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
-      return JSON.parse(rawText);
+        if (res.ok) {
+          const json = await res.json();
+          const rawText = json.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+          return JSON.parse(rawText);
+        }
+
+        const errData = await res.json().catch(() => ({}));
+        ultimoErro = `HTTP ${res.status} (${modelo}): ${errData?.error?.message || 'erro desconhecido'}`;
+        if (res.status !== 404) break;
+      }
+
+      throw new Error(ultimoErro);
     }
 
     // ======================== SALVAR NO SUPABASE ========================
@@ -1002,12 +1052,7 @@ CREATE POLICY "Admin exclui fotos energeticos" ON storage.objects
                   </div>
                   <div class="field">
                     <label>Volume (ml)</label>
-                    <select data-f="volume">
-                      <option value="250" ${it.volume === 250 ? 'selected' : ''}>250 ml</option>
-                      <option value="269" ${it.volume === 269 ? 'selected' : ''}>269 ml</option>
-                      <option value="355" ${it.volume === 355 ? 'selected' : ''}>355 ml</option>
-                      <option value="473" ${it.volume === 473 ? 'selected' : ''}>473 ml</option>
-                    </select>
+                    <input data-f="volume" type="number" list="volumesDatalist" value="${it.volume}" min="50" max="5000" />
                   </div>
                   <label class="checkbox-row">
                     <input data-f="zero" type="checkbox" ${it.zero ? 'checked' : ''} />
@@ -1058,8 +1103,8 @@ CREATE POLICY "Admin exclui fotos energeticos" ON storage.objects
           sabor,
           zero,
           volume,
-          cafeina: estimarCafeina(volume),
-          preco: estimarPreco(marca, volume),
+          cafeina: it.cafeina != null ? Number(it.cafeina) : estimarCafeina(volume),
+          preco: it.preco != null ? Number(it.preco) : estimarPreco(marca, volume),
           criadoEmIso: new Date(dtVal).toISOString(),
           fileBlob: it.blob,
           mimeType: it.mimeType,
@@ -1083,15 +1128,30 @@ CREATE POLICY "Admin exclui fotos energeticos" ON storage.objects
       btn.textContent = 'Lendo...';
       try {
         const res = await analisarFotoComGeminiBrowser(it.blob, it.mimeType);
-        if (!res.eh_energetico_lata) {
-          showStatus(`IA sinalizou rejeição em ${it.filename}: ${res.motivo_rejeicao || 'não parece energético em lata'}`, 'err');
-        } else {
-          card.querySelector('[data-f="marca"]').value = res.marca || 'Outra';
-          card.querySelector('[data-f="sabor"]').value = res.sabor || 'Tradicional';
-          card.querySelector('[data-f="volume"]').value = [250, 269, 355, 473].includes(Number(res.volume_ml)) ? String(res.volume_ml) : '473';
-          card.querySelector('[data-f="zero"]').checked = Boolean(res.zero_acucar);
-          showStatus(`Campos preenchidos pela IA para ${it.sender}!`, 'ok');
+        const valida = res.bebida_valida !== undefined ? res.bebida_valida : res.eh_energetico_lata;
+        if (!valida) {
+          showStatus(`IA não encontrou bebida em ${it.filename}: ${res.motivo_rejeicao || 'sem bebida visível'}`, 'err');
+          return false;
         }
+        const marcaLida = (res.marca || 'Outra').trim();
+        const saborLido = (res.sabor || 'Tradicional').trim();
+        const volLido = Number(res.volume_ml) || 350;
+        it.marca = marcaLida;
+        it.sabor = saborLido;
+        it.volume = volLido;
+        it.zero = Boolean(res.zero_acucar);
+        it.cafeina = res.cafeina_mg != null ? Number(res.cafeina_mg) : estimarCafeina(volLido);
+        it.preco = res.preco_estimado_brl != null ? Number(res.preco_estimado_brl) : estimarPreco(marcaLida, volLido);
+
+        adicionarOpcaoDatalist('brandsDatalist', marcaLida);
+        adicionarOpcaoDatalist('flavorsDatalist', saborLido);
+
+        card.querySelector('[data-f="marca"]').value = marcaLida;
+        card.querySelector('[data-f="sabor"]').value = saborLido;
+        card.querySelector('[data-f="volume"]').value = String(volLido);
+        card.querySelector('[data-f="zero"]').checked = it.zero;
+        showStatus(`Bebida identificada pela IA: ${marcaLida} ${saborLido} (${volLido}ml)!`, 'ok');
+        return true;
       } catch (err) {
         showStatus(`Erro na leitura com Gemini: ${err.message}`, 'err');
       } finally {
@@ -1158,6 +1218,22 @@ CREATE POLICY "Admin exclui fotos energeticos" ON storage.objects
       }
     });
 
+    $('btnAiSaveAll').addEventListener('click', async () => {
+      const pendentes = zipQueueItems.filter((x) => x.status === 'pending');
+      if (!pendentes.length) return;
+      let salvos = 0;
+      for (const it of pendentes) {
+        const card = $(it.uid);
+        if (!card) continue;
+        const ok = await lerItemFilaComIA(it, card);
+        if (ok) {
+          await salvarItemFila(it, card);
+          salvos += 1;
+        }
+      }
+      showStatus(`Automação concluída! ${salvos} bebida(s) identificada(s) pelo Gemini e salva(s) no Supabase.`, 'ok');
+    });
+
     // ======================== CADASTRO MANUAL ========================
     $('mVolume').addEventListener('change', (e) => {
       $('mCaffeine').value = estimarCafeina(e.target.value);
@@ -1187,17 +1263,23 @@ CREATE POLICY "Admin exclui fotos energeticos" ON storage.objects
       try {
         showStatus('Analisando foto com Gemini...', 'info');
         const res = await analisarFotoComGeminiBrowser(f, f.type || 'image/jpeg');
-        if (!res.eh_energetico_lata) {
-          showStatus(`IA rejeitou: ${res.motivo_rejeicao || 'não parece energético em lata'}`, 'err');
+        const valida = res.bebida_valida !== undefined ? res.bebida_valida : res.eh_energetico_lata;
+        if (!valida) {
+          showStatus(`IA não encontrou bebida na foto: ${res.motivo_rejeicao || 'sem bebida visível'}`, 'err');
           return;
         }
-        $('mBrand').value = res.marca || 'Outra';
-        $('mFlavor').value = res.sabor || 'Tradicional';
-        $('mVolume').value = [250, 269, 355, 473].includes(Number(res.volume_ml)) ? String(res.volume_ml) : '473';
+        const marcaLida = (res.marca || 'Outra').trim();
+        const saborLido = (res.sabor || 'Tradicional').trim();
+        const volLido = Number(res.volume_ml) || 350;
+        adicionarOpcaoDatalist('brandsDatalist', marcaLida);
+        adicionarOpcaoDatalist('flavorsDatalist', saborLido);
+        $('mBrand').value = marcaLida;
+        $('mFlavor').value = saborLido;
+        $('mVolume').value = String(volLido);
         $('mZero').checked = Boolean(res.zero_acucar);
-        $('mCaffeine').value = estimarCafeina($('mVolume').value);
-        $('mPrice').value = estimarPreco($('mBrand').value, $('mVolume').value).toFixed(2);
-        showStatus('Campos preenchidos pela IA!', 'ok');
+        $('mCaffeine').value = res.cafeina_mg != null ? Number(res.cafeina_mg) : estimarCafeina(volLido);
+        $('mPrice').value = (res.preco_estimado_brl != null ? Number(res.preco_estimado_brl) : estimarPreco(marcaLida, volLido)).toFixed(2);
+        showStatus(`Bebida identificada pela IA: ${marcaLida} ${saborLido} (${volLido}ml)!`, 'ok');
       } catch (err) {
         showStatus(`Erro no Gemini: ${err.message}`, 'err');
       }
