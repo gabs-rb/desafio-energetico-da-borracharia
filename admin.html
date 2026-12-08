@@ -273,6 +273,106 @@
       min-height: 34px;
     }
 
+
+    .audit-thumb {
+      width: 52px;
+      height: 52px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0b111b;
+      cursor: pointer;
+      display: block;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .audit-thumb:hover { transform: scale(1.08); border-color: var(--lime); }
+    .audit-thumb-empty {
+      width: 52px;
+      height: 52px;
+      border-radius: 8px;
+      border: 1px dashed var(--border);
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      font-size: 1.1rem;
+    }
+    tr.dup-row td { background: rgba(255, 183, 3, 0.08); }
+    .audit-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .audit-bar select {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      min-height: 38px;
+    }
+    .var-admin-grid {
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+    @media (max-width: 600px) { .var-admin-grid { grid-template-columns: 1fr; } }
+    .var-thumb {
+      width: 110px;
+      height: 110px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 77, 109, 0.4);
+      background: #0b111b;
+      cursor: pointer;
+      display: block;
+    }
+    .admin-lb {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 12, 0.9);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+    .admin-lb.open { display: flex; }
+    .admin-lb-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      max-width: 640px;
+      width: 100%;
+      padding: 16px;
+      position: relative;
+    }
+    .admin-lb-box img {
+      width: 100%;
+      max-height: 72vh;
+      object-fit: contain;
+      border-radius: 10px;
+      background: #06090e;
+      display: block;
+      margin-bottom: 10px;
+    }
+    .admin-lb-close {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+    }
+
     @media (max-width: 600px) {
       body { padding: 16px 12px 48px; }
       .card { padding: 14px; }
@@ -505,20 +605,31 @@
         </div>
       </div>
 
-      <!-- TAB 5: GERENCIAR REGISTROS -->
+      <!-- TAB 5: GERENCIAR REGISTROS / AUDITORIA -->
       <div id="tabManage" class="tab-panel">
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:10px;">
-            <h2 style="font-size:1.05rem;">Últimos registros salvos</h2>
+            <div>
+              <h2 style="font-size:1.05rem;">🗂️ Auditoria de Registros</h2>
+              <p id="auditSummary" class="subtitle">Carregando...</p>
+            </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button id="btnRecalcAll" class="btn btn-cyan btn-sm" title="Recalcula cafeína e preço de todos os registros usando a tabela padronizada">♻️ Padronizar Cafeína/Preço</button>
               <button id="btnRefreshList" class="btn btn-sm">🔄 Atualizar</button>
             </div>
           </div>
+          <div class="audit-bar">
+            <select id="auditFilterUser"><option value="">Todos os participantes</option></select>
+            <label class="checkbox-row" style="padding-top:0;font-size:0.85rem;">
+              <input id="auditOnlyDups" type="checkbox" />
+              ⚠️ Mostrar só possíveis duplicatas
+            </label>
+          </div>
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
+                  <th>Foto</th>
                   <th>Data/Hora</th>
                   <th>Participante</th>
                   <th>Bebida</th>
@@ -571,6 +682,15 @@
     <option value="1000"></option>
     <option value="2000"></option>
   </datalist>
+
+
+  <div id="adminLightbox" class="admin-lb" role="dialog" aria-modal="true">
+    <div class="admin-lb-box">
+      <button type="button" id="closeAdminLb" class="admin-lb-close" aria-label="Fechar">✕</button>
+      <img id="adminLbImg" src="" alt="Foto ampliada" />
+      <div id="adminLbCaption" style="font-size:0.88rem;color:var(--muted);"></div>
+    </div>
+  </div>
 
   <script>
     // =========================================================================
@@ -773,6 +893,57 @@
       return [...new Uint8Array(hashBuf)].map((b) => b.toString(16).padStart(2, '0')).join('');
     }
 
+    // Hash visual (dHash 8x8) para detectar a mesma imagem mesmo se o WhatsApp recomprimir
+    async function calcularDHashVisual(blob) {
+      try {
+        const url = URL.createObjectURL(blob);
+        const img = await new Promise((resolve, reject) => {
+          const el = new Image();
+          el.onload = () => resolve(el);
+          el.onerror = reject;
+          el.src = url;
+        });
+        URL.revokeObjectURL(url);
+
+        const canvas = document.createElement('canvas');
+        canvas.width = 9;
+        canvas.height = 8;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, 9, 8);
+        const data = ctx.getImageData(0, 0, 9, 8).data;
+
+        let bits = '';
+        for (let y = 0; y < 8; y++) {
+          for (let x = 0; x < 8; x++) {
+            const i1 = (y * 9 + x) * 4;
+            const i2 = (y * 9 + x + 1) * 4;
+            const g1 = data[i1] * 0.299 + data[i1 + 1] * 0.587 + data[i1 + 2] * 0.114;
+            const g2 = data[i2] * 0.299 + data[i2 + 1] * 0.587 + data[i2 + 2] * 0.114;
+            bits += g1 > g2 ? '1' : '0';
+          }
+        }
+        return bits;
+      } catch {
+        return null;
+      }
+    }
+
+    function hammingDistance(b1, b2) {
+      if (!b1 || !b2 || b1.length !== b2.length) return 999;
+      let d = 0;
+      for (let i = 0; i < b1.length; i++) {
+        if (b1[i] !== b2[i]) d += 1;
+      }
+      return d;
+    }
+
+    function abrirAdminLightbox(imgUrl, captionHtml) {
+      if (!imgUrl) return;
+      $('adminLbImg').src = imgUrl;
+      $('adminLbCaption').innerHTML = captionHtml || '';
+      $('adminLightbox').classList.add('open');
+    }
+
     function getSavedConfig() {
       return {
         url: DEFAULT_CONFIG.SUPABASE_URL || localStorage.getItem('de_sb_url') || '',
@@ -909,26 +1080,94 @@
     }
 
     // ======================== TAB 5: GERENCIAR REGISTROS ========================
+    function detectarDuplicatasRegistros(rows) {
+      const dupReasons = new Map();
+      // Ordena por participante + data para checar envios muito próximos (<= 5 min) ou mesma URL/hash
+      const byUser = new Map();
+      for (const r of rows) {
+        const k = normKey(r.participante_nome);
+        if (!byUser.has(k)) byUser.set(k, []);
+        byUser.get(k).push(r);
+      }
+
+      for (const list of byUser.values()) {
+        list.sort((a, b) => new Date(a.criado_em) - new Date(b.criado_em));
+        for (let i = 1; i < list.length; i++) {
+          const prev = list[i - 1];
+          const curr = list[i];
+          const diffMin = Math.abs(new Date(curr.criado_em) - new Date(prev.criado_em)) / 60000;
+          if (diffMin <= 5) {
+            const msg = `Intervalo de ${Math.max(1, Math.round(diffMin))} min do registro anterior`;
+            dupReasons.set(prev.id, msg);
+            dupReasons.set(curr.id, msg);
+          }
+        }
+      }
+      return dupReasons;
+    }
+
     function renderTabelaGerenciamento() {
       const tbody = $('manageTableBody');
-      if (!existingRegistros.length) {
-        tbody.innerHTML = '<tr><td colspan="5" style="color:var(--muted);text-align:center;">Nenhum registro salvo ainda.</td></tr>';
+      const selUser = $('auditFilterUser');
+      const onlyDups = $('auditOnlyDups')?.checked || false;
+
+      // Atualiza dropdown de participantes com contagem de pontos
+      const curSel = selUser ? selUser.value : '';
+      const counts = new Map();
+      for (const r of existingRegistros) {
+        const k = normKey(r.participante_nome);
+        const cur = counts.get(k) || { raw: r.participante_nome, total: 0 };
+        cur.total += 1;
+        counts.set(k, cur);
+      }
+      if (selUser) {
+        const opts = [...counts.entries()]
+          .sort((a, b) => b[1].total - a[1].total)
+          .map(([k, v]) => `<option value="${escapeHtml(k)}">${escapeHtml(getDisplayName(v.raw))} (${v.total} pts)</option>`)
+          .join('');
+        selUser.innerHTML = `<option value="">Todos os participantes (${existingRegistros.length} pts)</option>${opts}`;
+        selUser.value = curSel;
+      }
+
+      const dupReasons = detectarDuplicatasRegistros(existingRegistros);
+      const userFilter = selUser ? selUser.value : '';
+
+      const filtrados = existingRegistros.filter((r) => {
+        if (userFilter && normKey(r.participante_nome) !== userFilter) return false;
+        if (onlyDups && !dupReasons.has(r.id)) return false;
+        return true;
+      });
+
+      if ($('auditSummary')) {
+        $('auditSummary').textContent = `${existingRegistros.length} registro(s) no total • ${dupReasons.size} possível(is) duplicata(s) detectada(s) (intervalo ≤ 5 min)`;
+      }
+
+      if (!filtrados.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="color:var(--muted);text-align:center;">Nenhum registro encontrado para este filtro.</td></tr>';
         return;
       }
 
-      tbody.innerHTML = existingRegistros
-        .slice(0, 80)
+      tbody.innerHTML = filtrados
         .map((r) => {
           const dt = new Intl.DateTimeFormat('pt-BR', {
             day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit',
           }).format(new Date(r.criado_em));
+          const dupMsg = dupReasons.get(r.id);
+          const thumbHtml = r.foto_url
+            ? `<img class="audit-thumb" src="${escapeHtml(r.foto_url)}" alt="${escapeHtml(r.marca)}" loading="lazy" data-lb-url="${escapeHtml(r.foto_url)}" data-lb-cap="${escapeHtml(getDisplayName(r.participante_nome) + ' • ' + r.marca + ' ' + r.sabor + ' (' + dt + ')')}" />`
+            : `<div class="audit-thumb-empty" title="Sem foto">🥫</div>`;
+          const dupBadge = dupMsg
+            ? `<div style="margin-top:4px;"><span class="pill dup">⚠️ ${escapeHtml(dupMsg)}</span></div>`
+            : '';
+
           return `
-            <tr>
-              <td>${dt}</td>
-              <td><strong>${escapeHtml(getDisplayName(r.participante_nome))}</strong></td>
+            <tr class="${dupMsg ? 'dup-row' : ''}">
+              <td>${thumbHtml}</td>
+              <td style="white-space:nowrap;">${dt}</td>
+              <td><strong>${escapeHtml(getDisplayName(r.participante_nome))}</strong>${dupBadge}</td>
               <td>${escapeHtml(r.marca)} • ${escapeHtml(r.sabor)}${r.zero_acucar ? ' (Zero)' : ''}</td>
               <td>${r.volume_ml}ml</td>
-              <td><button class="btn btn-danger btn-sm" data-del="${r.id}">🗑️</button></td>
+              <td><button class="btn btn-danger btn-sm" data-del="${r.id}" title="Excluir ponto">🗑️</button></td>
             </tr>`;
         })
         .join('');
@@ -946,6 +1185,8 @@
       });
     }
 
+    $('auditFilterUser').addEventListener('change', renderTabelaGerenciamento);
+    $('auditOnlyDups').addEventListener('change', renderTabelaGerenciamento);
     $('btnRefreshList').addEventListener('click', carregarDadosExistentes);
 
     $('btnRecalcAll').addEventListener('click', async () => {
@@ -990,23 +1231,31 @@
           const dt = new Intl.DateTimeFormat('pt-BR', {
             day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit',
           }).format(new Date(x.criado_em));
+          const varThumb = x.foto_url
+            ? `<img class="var-thumb" src="${escapeHtml(x.foto_url)}" alt="Foto barrada" loading="lazy" data-lb-url="${escapeHtml(x.foto_url)}" data-lb-cap="${escapeHtml(getDisplayName(x.participante_nome) + ' — VAR: ' + x.motivo + ' (' + dt + ')')}" />`
+            : `<div class="audit-thumb-empty" style="width:110px;height:110px;font-size:0.78rem;text-align:center;padding:8px;">Sem foto salva</div>`;
           return `
             <div class="var-admin-item" data-var-id="${x.id}">
-              <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
-                <div>
-                  <strong>${escapeHtml(getDisplayName(x.participante_nome))}</strong>
-                  <span style="color:var(--muted);font-size:0.78rem;"> (WhatsApp: ${escapeHtml(x.participante_nome)})</span>
+              <div class="var-admin-grid">
+                ${varThumb}
+                <div style="display:grid;gap:10px;">
+                  <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+                    <div>
+                      <strong>${escapeHtml(getDisplayName(x.participante_nome))}</strong>
+                      <span style="color:var(--muted);font-size:0.78rem;"> (WhatsApp: ${escapeHtml(x.participante_nome)})</span>
+                    </div>
+                    <span style="color:var(--muted);font-size:0.8rem;">${dt}</span>
+                  </div>
+                  <div class="field">
+                    <label>Motivo exibido no site</label>
+                    <input data-var-reason type="text" value="${escapeHtml(x.motivo)}" />
+                  </div>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <button class="btn btn-cyan btn-sm" data-var-save="${x.id}">💾 Salvar motivo</button>
+                    <button class="btn btn-primary btn-sm" data-var-approve="${x.id}">✅ Liberar e dar ponto</button>
+                    <button class="btn btn-danger btn-sm" data-var-del="${x.id}">🗑️ Remover do VAR</button>
+                  </div>
                 </div>
-                <span style="color:var(--muted);font-size:0.8rem;">${dt}</span>
-              </div>
-              <div class="field">
-                <label>Motivo exibido no site</label>
-                <input data-var-reason type="text" value="${escapeHtml(x.motivo)}" />
-              </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <button class="btn btn-cyan btn-sm" data-var-save="${x.id}">💾 Salvar motivo</button>
-                <button class="btn btn-primary btn-sm" data-var-approve="${x.id}">✅ Liberar e dar ponto</button>
-                <button class="btn btn-danger btn-sm" data-var-del="${x.id}">🗑️ Remover do VAR</button>
               </div>
             </div>`;
         })
@@ -1415,31 +1664,40 @@
       const clean = text.replace(/[\u200e\u200f\u202a-\u202e\ufeff]/g, '');
       const lines = clean.split(/\r?\n/);
       const matches = [];
+      let skippedWebp = 0;
       const lineRegex = /^\[?(\d{1,2})\/(\d{1,2})\/(\d{2,4}),?\s+(\d{1,2}):(\d{2})(?::(\d{2}))?\]?\s*(?:-\s*)?([^:]+?):\s*(.+)$/;
-      const imgRegex = /([A-Za-z0-9_.\-]+\.(?:jpe?g|png|webp))/i;
+      const anyImgRegex = /([A-Za-z0-9_.\-]+\.(?:jpe?g|png|webp))/i;
 
       for (const line of lines) {
         const m = line.match(lineRegex);
         if (!m) continue;
         const [, dd, mm, yyyyRaw, hh, min, ss, sender, body] = m;
-        const imgMatch = body.match(imgRegex);
+        const imgMatch = body.match(anyImgRegex);
         if (!imgMatch) continue;
+
+        const filename = imgMatch[1].trim();
+        const lower = filename.toLowerCase();
+        // Ignora figurinhas (.webp ou prefixo STK-)
+        if (lower.endsWith('.webp') || lower.startsWith('stk-')) {
+          skippedWebp += 1;
+          continue;
+        }
 
         const year = yyyyRaw.length === 2 ? 2000 + Number(yyyyRaw) : Number(yyyyRaw);
         const month = Number(mm);
         const day = Number(dd);
         matches.push({
           sender: sender.trim(),
-          filename: imgMatch[1].trim(),
+          filename,
           dateObj: new Date(year, month - 1, day, Number(hh), Number(min), Number(ss || 0)),
           month,
         });
       }
-      return matches;
+      return { matches, skippedWebp };
     }
 
     async function processarZipWhatsApp(file) {
-      showStatus('Lendo arquivo ZIP do WhatsApp...', 'info');
+      showStatus('Lendo arquivo ZIP do WhatsApp e filtrando figurinhas/duplicatas...', 'info');
       for (const old of zipQueueItems) {
         if (old.previewUrl) URL.revokeObjectURL(old.previewUrl);
       }
@@ -1459,16 +1717,23 @@
         }
 
         const chatText = await chatEntry.async('string');
-        const parsed = parseWhatsAppChat(chatText);
+        const { matches: parsed, skippedWebp } = parseWhatsAppChat(chatText);
         const filterMode = $('zipDateFilter').value;
 
+        // Só indexa .jpg, .jpeg e .png (nunca .webp / figurinhas)
         const imageMap = new Map();
         for (const entry of allEntries) {
           const base = entry.name.split('/').pop().toLowerCase();
-          if (/\.(jpe?g|png|webp)$/i.test(base)) imageMap.set(base, entry);
+          if (/\.(jpe?g|png)$/i.test(base) && !base.startsWith('stk-')) {
+            imageMap.set(base, entry);
+          }
         }
 
-        let skippedDup = 0;
+        const seenHashesInZip = new Set();
+        const seenFilesInZip = new Set();
+        const seenVisualInZip = []; // { sender, dhash, time }
+        let skippedDupDb = 0;
+        let skippedDupZip = 0;
         let skippedDate = 0;
 
         for (const item of parsed) {
@@ -1476,22 +1741,46 @@
             skippedDate += 1;
             continue;
           }
-          const entry = imageMap.get(item.filename.toLowerCase());
+          const lowerFile = item.filename.toLowerCase();
+          if (seenFilesInZip.has(lowerFile)) {
+            skippedDupZip += 1;
+            continue;
+          }
+          const entry = imageMap.get(lowerFile);
           if (!entry) continue;
 
           const arrayBuf = await entry.async('arraybuffer');
           const hash = await sha256Hex(arrayBuf);
           if (existingHashes.has(hash)) {
-            skippedDup += 1;
+            skippedDupDb += 1;
+            continue;
+          }
+          if (seenHashesInZip.has(hash)) {
+            skippedDupZip += 1;
             continue;
           }
 
-          const ext = item.filename.toLowerCase().endsWith('.png')
-            ? 'image/png'
-            : item.filename.toLowerCase().endsWith('.webp')
-            ? 'image/webp'
-            : 'image/jpeg';
+          const ext = lowerFile.endsWith('.png') ? 'image/png' : 'image/jpeg';
           const blob = new Blob([arrayBuf], { type: ext });
+          const dhash = await calcularDHashVisual(blob);
+
+          // Checa duplicata visual dentro do mesmo ZIP (ex: foto enviada pelo próprio admin duplicada pelo WhatsApp)
+          const visualDup = dhash && seenVisualInZip.some((v) => hammingDistance(v.dhash, dhash) <= 6);
+          if (visualDup) {
+            skippedDupZip += 1;
+            continue;
+          }
+
+          // Checa se já existe registro do mesmo participante no banco em +-5 minutos (aviso na fila)
+          const itemTime = item.dateObj.getTime();
+          const nearInDb = existingRegistros.some(
+            (r) => normKey(r.participante_nome) === normKey(item.sender) &&
+              Math.abs(new Date(r.criado_em).getTime() - itemTime) <= 5 * 60 * 1000
+          );
+
+          seenFilesInZip.add(lowerFile);
+          seenHashesInZip.add(hash);
+          if (dhash) seenVisualInZip.push({ sender: normKey(item.sender), dhash, time: itemTime });
 
           zipQueueItems.push({
             uid: `q_${zipQueueItems.length}_${Date.now()}`,
@@ -1502,6 +1791,7 @@
             mimeType: ext,
             previewUrl: URL.createObjectURL(blob),
             hash,
+            nearInDb,
             marca: 'Monster',
             sabor: 'Tradicional',
             volume: 473,
@@ -1510,8 +1800,14 @@
           });
         }
 
+        const resumoPartes = [`${zipQueueItems.length} foto(s) nova(s) na fila`];
+        if (skippedDupDb) resumoPartes.push(`${skippedDupDb} já no banco`);
+        if (skippedDupZip) resumoPartes.push(`${skippedDupZip} duplicada(s) no ZIP removida(s)`);
+        if (skippedWebp) resumoPartes.push(`${skippedWebp} figurinha(s) .webp ignorada(s)`);
+        if (skippedDate) resumoPartes.push(`${skippedDate} fora de dez.`);
+
         $('zipQueueHeader').classList.remove('hidden');
-        $('zipSummary').textContent = `${zipQueueItems.length} foto(s) nova(s) na fila • ${skippedDup} já importada(s) pulada(s)` + (skippedDate ? ` • ${skippedDate} fora de dez.` : '');
+        $('zipSummary').textContent = resumoPartes.join(' • ');
         renderZipQueue();
 
         showStatus(
@@ -1539,6 +1835,8 @@
             ? '<span class="pill saved">✅ Salvo</span>'
             : it.status === 'rejected'
             ? '<span class="pill dup">🚨 Enviado ao VAR</span>'
+            : it.nearInDb
+            ? '<span class="pill dup">⚠️ Possível duplicata (±5 min no banco)</span>'
             : '<span class="pill">Pendente</span>';
           const traduzido = getDisplayName(it.sender);
           const hint = normKey(traduzido) !== normKey(it.sender) ? ` → no site: ${traduzido}` : '';
@@ -1689,12 +1987,39 @@
       const nome = card.querySelector('[data-f="sender"]').value;
       const dtVal = card.querySelector('[data-f="date"]').value;
 
-      const { error } = await sb.from('rejeicoes').insert({
+      let fotoUrl = null;
+      if (it.blob) {
+        try {
+          const comp = await comprimirImagem(it.blob, 700, 0.72);
+          const finalBlob = comp?.blob || it.blob;
+          const finalMime = comp?.mimeType || it.mimeType || 'image/jpeg';
+          const path = `var/${it.hash || Date.now()}.jpg`;
+          const { error: upErr } = await sb.storage
+            .from('energeticos')
+            .upload(path, finalBlob, { contentType: finalMime, upsert: true });
+          if (!upErr) {
+            const { data: pub } = sb.storage.from('energeticos').getPublicUrl(path);
+            fotoUrl = pub?.publicUrl || null;
+          }
+        } catch (e) {
+          console.warn('Falha ao subir foto do VAR:', e);
+        }
+      }
+
+      const payload = {
         participante_id: slugify(nome),
         participante_nome: nome.trim(),
         motivo: motivo.trim(),
         criado_em: new Date(dtVal).toISOString(),
-      });
+        foto_url: fotoUrl,
+      };
+
+      let { error } = await sb.from('rejeicoes').insert(payload);
+      // Fallback caso a coluna foto_url ainda não tenha sido criada no Supabase
+      if (error && String(error.message || '').includes('foto_url')) {
+        delete payload.foto_url;
+        ({ error } = await sb.from('rejeicoes').insert(payload));
+      }
 
       if (error) showStatus(`Erro ao salvar no VAR: ${error.message}`, 'err');
       else {
@@ -1863,6 +2188,15 @@
         await carregarDadosExistentes();
       }
     });
+
+    document.addEventListener('click', (e) => {
+      const el = e.target.closest('[data-lb-url]');
+      if (el) abrirAdminLightbox(el.dataset.lbUrl, el.dataset.lbCap);
+    });
+    const fecharAdminLb = () => $('adminLightbox').classList.remove('open');
+    $('closeAdminLb').addEventListener('click', fecharAdminLb);
+    $('adminLightbox').addEventListener('click', (e) => { if (e.target.id === 'adminLightbox') fecharAdminLb(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') fecharAdminLb(); });
 
     verificarSessaoInicial();
   </script>
