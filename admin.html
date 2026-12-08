@@ -684,6 +684,56 @@
   </datalist>
 
 
+
+  <div id="editRegModal" class="admin-lb" role="dialog" aria-modal="true">
+    <div class="admin-lb-box" style="max-width:560px;max-height:92vh;overflow-y:auto;">
+      <button type="button" id="closeEditReg" class="admin-lb-close" aria-label="Fechar">✕</button>
+      <h2 style="font-size:1.05rem;margin-bottom:12px;">✏️ Editar Registro</h2>
+      <div id="editRegPhotoWrap" style="margin-bottom:12px;"></div>
+      <form id="editRegForm">
+        <input type="hidden" id="erId" />
+        <div class="form-grid">
+          <div class="field">
+            <label>Participante *</label>
+            <input id="erUser" list="usersDatalist" required />
+          </div>
+          <div class="field">
+            <label>Data e Hora *</label>
+            <input id="erDate" type="datetime-local" required />
+          </div>
+          <div class="field">
+            <label>Marca *</label>
+            <input id="erBrand" list="brandsDatalist" required />
+          </div>
+          <div class="field">
+            <label>Sabor *</label>
+            <input id="erFlavor" list="flavorsDatalist" required />
+          </div>
+          <div class="field">
+            <label>Volume (ml) *</label>
+            <input id="erVolume" type="number" list="volumesDatalist" min="50" max="5000" required />
+          </div>
+          <div class="field">
+            <label>Cafeína (mg)</label>
+            <input id="erCaffeine" type="number" min="0" max="1000" />
+          </div>
+          <div class="field">
+            <label>Preço estimado (R$)</label>
+            <input id="erPrice" type="number" step="0.5" min="0" />
+          </div>
+          <label class="checkbox-row">
+            <input id="erZero" type="checkbox" />
+            Zero Açúcar
+          </label>
+        </div>
+        <div style="margin-top:16px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+          <button type="button" id="btnCancelEditReg" class="btn btn-sm">Cancelar</button>
+          <button type="submit" id="btnSaveEditReg" class="btn btn-primary btn-sm">💾 Salvar Alterações</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div id="adminLightbox" class="admin-lb" role="dialog" aria-modal="true">
     <div class="admin-lb-box">
       <button type="button" id="closeAdminLb" class="admin-lb-close" aria-label="Fechar">✕</button>
@@ -1167,10 +1217,14 @@
               <td><strong>${escapeHtml(getDisplayName(r.participante_nome))}</strong>${dupBadge}</td>
               <td>${escapeHtml(r.marca)} • ${escapeHtml(r.sabor)}${r.zero_acucar ? ' (Zero)' : ''}</td>
               <td>${r.volume_ml}ml</td>
-              <td><button class="btn btn-danger btn-sm" data-del="${r.id}" title="Excluir ponto">🗑️</button></td>
+              <td style="white-space:nowrap;"><div style="display:inline-flex;gap:6px;"><button class="btn btn-cyan btn-sm" data-edit="${r.id}" title="Editar registro">✏️</button><button class="btn btn-danger btn-sm" data-del="${r.id}" title="Excluir ponto">🗑️</button></div></td>
             </tr>`;
         })
         .join('');
+
+      tbody.querySelectorAll('[data-edit]').forEach((btn) => {
+        btn.addEventListener('click', () => abrirModalEdicao(Number(btn.dataset.edit)));
+      });
 
       tbody.querySelectorAll('[data-del]').forEach((btn) => {
         btn.addEventListener('click', async () => {
@@ -1184,6 +1238,87 @@
         });
       });
     }
+
+        function abrirModalEdicao(regId) {
+      const r = existingRegistros.find((x) => x.id === regId);
+      if (!r) return;
+
+      $('erId').value = String(r.id);
+      $('erUser').value = r.participante_nome || '';
+      $('erDate').value = toDatetimeLocalValue(new Date(r.criado_em));
+      $('erBrand').value = r.marca || '';
+      $('erFlavor').value = r.sabor || '';
+      $('erVolume').value = String(r.volume_ml || 250);
+      $('erCaffeine').value = String(r.cafeina_mg ?? estimarCafeina(r.volume_ml, r.marca));
+      $('erPrice').value = Number(r.preco_estimado_brl ?? estimarPreco(r.marca, r.volume_ml)).toFixed(2);
+      $('erZero').checked = Boolean(r.zero_acucar);
+
+      $('editRegPhotoWrap').innerHTML = r.foto_url
+        ? `<img src="${escapeHtml(r.foto_url)}" alt="Foto da lata" style="width:100%;max-height:210px;object-fit:contain;border-radius:10px;background:#06090e;cursor:pointer;" data-lb-url="${escapeHtml(r.foto_url)}" data-lb-cap="${escapeHtml(getDisplayName(r.participante_nome) + ' • ' + r.marca + ' ' + r.sabor)}" />`
+        : '<div style="font-size:0.82rem;color:var(--muted);">Sem foto anexada neste registro.</div>';
+
+      $('editRegModal').classList.add('open');
+    }
+
+    function fecharModalEdicao() {
+      $('editRegModal').classList.remove('open');
+    }
+
+    function recalcularEdicao() {
+      const p = buscarPadraoBebida($('erBrand').value, $('erVolume').value);
+      $('erCaffeine').value = p.cafeina;
+      $('erPrice').value = p.preco.toFixed(2);
+    }
+    $('erBrand').addEventListener('change', recalcularEdicao);
+    $('erVolume').addEventListener('change', recalcularEdicao);
+    $('closeEditReg').addEventListener('click', fecharModalEdicao);
+    $('btnCancelEditReg').addEventListener('click', fecharModalEdicao);
+    $('editRegModal').addEventListener('click', (e) => { if (e.target.id === 'editRegModal') fecharModalEdicao(); });
+
+    $('editRegForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = Number($('erId').value);
+      const btn = $('btnSaveEditReg');
+      btn.disabled = true;
+      btn.textContent = 'Salvando...';
+
+      try {
+        const nome = $('erUser').value.trim();
+        const marca = $('erBrand').value.trim() || 'Outra';
+        const sabor = $('erFlavor').value.trim() || 'Tradicional';
+        const volume = Number($('erVolume').value) || 250;
+        const cafeina = Number($('erCaffeine').value);
+        const preco = Number($('erPrice').value);
+        const zero = $('erZero').checked;
+        const criadoEmIso = new Date($('erDate').value).toISOString();
+
+        const { error } = await sb
+          .from('registros')
+          .update({
+            participante_id: slugify(nome),
+            participante_nome: nome,
+            marca,
+            sabor,
+            volume_ml: volume,
+            cafeina_mg: Number.isNaN(cafeina) ? estimarCafeina(volume, marca) : cafeina,
+            preco_estimado_brl: Number.isNaN(preco) ? estimarPreco(marca, volume) : preco,
+            zero_acucar: zero,
+            criado_em: criadoEmIso,
+          })
+          .eq('id', id);
+
+        if (error) throw error;
+
+        fecharModalEdicao();
+        await carregarDadosExistentes();
+        showStatus(`Registro #${id} atualizado (${getDisplayName(nome)} — ${marca} ${sabor})!`, 'ok');
+      } catch (err) {
+        showStatus(`Erro ao editar registro (verifique se a policy UPDATE foi aplicada): ${err.message}`, 'err');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '💾 Salvar Alterações';
+      }
+    });
 
     $('auditFilterUser').addEventListener('change', renderTabelaGerenciamento);
     $('auditOnlyDups').addEventListener('change', renderTabelaGerenciamento);
@@ -2196,7 +2331,7 @@
     const fecharAdminLb = () => $('adminLightbox').classList.remove('open');
     $('closeAdminLb').addEventListener('click', fecharAdminLb);
     $('adminLightbox').addEventListener('click', (e) => { if (e.target.id === 'adminLightbox') fecharAdminLb(); });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') fecharAdminLb(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { fecharAdminLb(); fecharModalEdicao(); } });
 
     verificarSessaoInicial();
   </script>
