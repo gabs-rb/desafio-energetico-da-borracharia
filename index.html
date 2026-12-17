@@ -736,6 +736,15 @@
       return String(s || '').trim().toLowerCase();
     }
 
+    function normText(s) {
+      return String(s || '')
+        .trim()
+        .replace(/\s+/g, ' ')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase();
+    }
+
     function buildProfileMap(dbRows = []) {
       profileMap = new Map();
       for (const p of DEFAULT_PARTICIPANTES) {
@@ -860,10 +869,14 @@
         u.gasto += Number(r.preco_estimado_brl) || 9;
         if (r.zero_acucar) u.zero += 1;
 
-        const m = r.marca || 'Outra';
-        const s = r.sabor || 'Tradicional';
-        u.marcas.set(m, (u.marcas.get(m) || 0) + 1);
-        u.combos.add(`${m}::${s}`);
+        const mLabel = String(r.marca || 'Outra').trim().replace(/\s+/g, ' ');
+        const sLabel = String(r.sabor || 'Tradicional').trim().replace(/\s+/g, ' ');
+        const mKey = normText(mLabel);
+        const sKey = normText(sLabel);
+        const mEntry = u.marcas.get(mKey) || { label: mLabel, count: 0 };
+        mEntry.count += 1;
+        u.marcas.set(mKey, mEntry);
+        u.combos.add(`${mKey}::${sKey}`);
 
         const { dateKey, hour, dow } = getBrParts(r.criado_em);
         u.dias.set(dateKey, (u.dias.get(dateKey) || 0) + 1);
@@ -874,7 +887,7 @@
 
       return [...map.values()]
         .map((u) => {
-          const favMarca = [...u.marcas.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || '-';
+          const favMarca = [...u.marcas.values()].sort((a, b) => b.count - a.count)[0]?.label || '-';
           const maxNoMesmoDia = Math.max(0, ...u.dias.values());
 
           const datasOrdenadas = [...u.dias.keys()].sort();
@@ -895,10 +908,16 @@
           const comboFreq = new Map();
           for (const r of rows) {
             if (normKey(r.participante_nome) !== normKey(u.rawName)) continue;
-            const ck = `${r.marca} ${r.sabor}`;
-            comboFreq.set(ck, (comboFreq.get(ck) || 0) + 1);
+            const mLbl = String(r.marca || 'Outra').trim().replace(/\s+/g, ' ');
+            const sLbl = String(r.sabor || 'Tradicional').trim().replace(/\s+/g, ' ');
+            const ck = `${normText(mLbl)}::${normText(sLbl)}`;
+            const cur = comboFreq.get(ck) || { label: `${mLbl} ${sLbl}`, count: 0 };
+            cur.count += 1;
+            comboFreq.set(ck, cur);
           }
-          const [topCombo, topComboCount] = [...comboFreq.entries()].sort((a, b) => b[1] - a[1])[0] || ['-', 0];
+          const topComboObj = [...comboFreq.values()].sort((a, b) => b.count - a.count)[0] || { label: '-', count: 0 };
+          const topCombo = topComboObj.label;
+          const topComboCount = topComboObj.count;
 
           return {
             ...u,
@@ -906,7 +925,8 @@
             maxNoMesmoDia,
             melhorStreak,
             saboresUnicos: u.combos.size,
-            fidelidadePct: u.latas >= 2 ? Math.round((topComboCount / u.latas) * 100) : 0,
+            topComboCount,
+            fidelidadePct: topComboCount >= 2 ? Math.round((topComboCount / u.latas) * 100) : 0,
             topCombo,
             varHits: varCount.get(normKey(u.rawName))?.count || 0,
           };
@@ -1010,7 +1030,9 @@
       const corujao = pickTop((u) => u.madrugada);
       const radioativo = pickTop((u) => u.manhaCedo);
       const sommelier = pickTop((u) => u.saboresUnicos);
-      const fiel = pickTop((u) => u.fidelidadePct, 50);
+      const fiel = [...ranking]
+        .filter((u) => u.topComboCount >= 2)
+        .sort((a, b) => b.fidelidadePct - a.fidelidadePct || b.topComboCount - a.topComboCount)[0] || null;
       const doubleKill = pickTop((u) => u.maxNoMesmoDia, 2);
       const streak = pickTop((u) => u.melhorStreak, 2);
       const tanque = pickTop((u) => u.ml);
@@ -1023,7 +1045,7 @@
         { icon: '🦉', title: 'Clube da Madrugada', winnerRaw: corujao?.rawName, desc: corujao ? `${corujao.madrugada} lata(s) entre 00h e 05h` : 'Ninguém bebeu de madrugada ainda' },
         { icon: '☢️', title: 'Café Radioativo', winnerRaw: radioativo?.rawName, desc: radioativo ? `${radioativo.manhaCedo} lata(s) entre 05h e 08h` : 'Ninguém abriu lata antes das 8h' },
         { icon: '🎩', title: 'Sommelier de Lata', winnerRaw: sommelier?.rawName, desc: sommelier ? `${sommelier.saboresUnicos} marcas/sabores diferentes` : 'Sem registros suficientes' },
-        { icon: '🛡️', title: 'Fiel Escudeiro', winnerRaw: fiel?.rawName, desc: fiel ? `${fiel.fidelidadePct}% tomando ${fiel.topCombo}` : 'Mínimo de 2 latas iguais' },
+        { icon: '🛡️', title: 'Fiel Escudeiro', winnerRaw: fiel?.rawName, desc: fiel ? `${fiel.fidelidadePct}% (${fiel.topComboCount}x) tomando ${fiel.topCombo}` : 'Mínimo de 2 latas iguais' },
         { icon: '💥', title: 'Recorde Double Kill', winnerRaw: doubleKill?.rawName, desc: doubleKill ? `${doubleKill.maxNoMesmoDia} latas no mesmo dia` : 'Ninguém repetiu no mesmo dia' },
         { icon: '🔥', title: 'Maior Sequência', winnerRaw: streak?.rawName, desc: streak ? `${streak.melhorStreak} dias seguidos pontuando` : 'Mínimo de 2 dias consecutivos' },
         { icon: '🪣', title: 'Tanque de Combustível', winnerRaw: tanque?.rawName, desc: tanque ? `${(tanque.ml / 1000).toFixed(2)} L acumulados no mês` : 'Aguardando registros' },
