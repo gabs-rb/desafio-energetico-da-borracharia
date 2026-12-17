@@ -1032,7 +1032,7 @@
       const sommelier = pickTop((u) => u.saboresUnicos);
       const fiel = [...ranking]
         .filter((u) => u.topComboCount >= 2)
-        .sort((a, b) => b.fidelidadePct - a.fidelidadePct || b.topComboCount - a.topComboCount)[0] || null;
+        .sort((a, b) => b.topComboCount - a.topComboCount || b.fidelidadePct - a.fidelidadePct)[0] || null;
       const doubleKill = pickTop((u) => u.maxNoMesmoDia, 2);
       const streak = pickTop((u) => u.melhorStreak, 2);
       const tanque = pickTop((u) => u.ml);
@@ -1045,7 +1045,7 @@
         { icon: '🦉', title: 'Clube da Madrugada', winnerRaw: corujao?.rawName, desc: corujao ? `${corujao.madrugada} lata(s) entre 00h e 05h` : 'Ninguém bebeu de madrugada ainda' },
         { icon: '☢️', title: 'Café Radioativo', winnerRaw: radioativo?.rawName, desc: radioativo ? `${radioativo.manhaCedo} lata(s) entre 05h e 08h` : 'Ninguém abriu lata antes das 8h' },
         { icon: '🎩', title: 'Sommelier de Lata', winnerRaw: sommelier?.rawName, desc: sommelier ? `${sommelier.saboresUnicos} marcas/sabores diferentes` : 'Sem registros suficientes' },
-        { icon: '🛡️', title: 'Fiel Escudeiro', winnerRaw: fiel?.rawName, desc: fiel ? `${fiel.fidelidadePct}% (${fiel.topComboCount}x) tomando ${fiel.topCombo}` : 'Mínimo de 2 latas iguais' },
+        { icon: '🛡️', title: 'Fiel Escudeiro', winnerRaw: fiel?.rawName, desc: fiel ? `${fiel.topComboCount}x tomando ${fiel.topCombo} (${fiel.fidelidadePct}% das latas)` : 'Mínimo de 2 latas iguais' },
         { icon: '💥', title: 'Recorde Double Kill', winnerRaw: doubleKill?.rawName, desc: doubleKill ? `${doubleKill.maxNoMesmoDia} latas no mesmo dia` : 'Ninguém repetiu no mesmo dia' },
         { icon: '🔥', title: 'Maior Sequência', winnerRaw: streak?.rawName, desc: streak ? `${streak.melhorStreak} dias seguidos pontuando` : 'Mínimo de 2 dias consecutivos' },
         { icon: '🪣', title: 'Tanque de Combustível', winnerRaw: tanque?.rawName, desc: tanque ? `${(tanque.ml / 1000).toFixed(2)} L acumulados no mês` : 'Aguardando registros' },
